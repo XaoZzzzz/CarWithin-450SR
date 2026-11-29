@@ -69,10 +69,10 @@ jobs:
           test -d "$APP"
           mkdir -p Payload
           cp -R "$APP" Payload/
-          zip -qry CarWithin-450SR-unsigned.ipa Payload
-          ls -lh CarWithin-450SR-unsigned.ipa
+          zip -qry "CarWithin-450SR-unsigned-run${GITHUB_RUN_NUMBER}.ipa" Payload
+          ls -lh CarWithin-450SR-unsigned-run*.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: CarWithin-450SR-unsigned-ipa
-          path: CarWithin-450SR-unsigned.ipa
+          name: CarWithin-450SR-unsigned-ipa-run${{ github.run_number }}
+          path: CarWithin-450SR-unsigned-run${{ github.run_number }}.ipa
