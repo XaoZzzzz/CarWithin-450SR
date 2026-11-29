@@ -19572,6 +19572,50 @@
           }
         }
       }
+    },
+    "关注我": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow me"
+          }
+        }
+      }
+    },
+    "关注原作者 xmz28": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Follow the original author xmz28"
+          }
+        }
+      }
+    },
+    "原作者仓库 xmz28": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Original repository by xmz28"
+          }
+        }
+      }
+    },
+    "微信收款码": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WeChat Pay QR code"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

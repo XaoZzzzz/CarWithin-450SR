@@ -172,15 +172,15 @@ CarWithin 基于 tds-car-kit，完整组合程序按 AGPL-3.0-only 分发。原�
 
 ### ☕ 请我喝杯咖啡
 
-CarWithin 最初是我出于兴趣做的小工具。感谢大家分享自己的使用体验，帮我发现了不少设备兼容和投屏问题。如果它对你有帮助，欢迎请我喝杯咖啡，支持后续的开发、测试和维护。
+本仓库是 CarWithin 面向春风 450SR 摩托车的二次开发版本，新增了车把按键控制、连车蓝牙自动启动投屏、车机 Wi-Fi 自动加入等适配。如果对你有帮助，欢迎请我喝杯咖啡，支持后续的开发、测试和维护。
 
-| 支付宝收款码 | 微信赞赏码 |
+| 支付宝收款码 | 微信收款码 |
 | :---: | :---: |
-| <img src="docs/support/alipay.png" alt="支付宝收款码" width="156"> | <img src="docs/support/wechat.png" alt="微信赞赏码" width="156"> |
-| [打开支付宝链接](https://qr.alipay.com/fkx16608y1puemmltuocze0) | [查看微信赞赏码大图](docs/support/wechat.png) |
+| <img src="docs/support/alipay.png" alt="支付宝收款码" width="156"> | <img src="docs/support/wechat.png" alt="微信收款码" width="156"> |
+| [打开支付宝链接](https://qr.alipay.com/fkx15036hmsksgd9y0xxh68) | [查看微信收款码大图](docs/support/wechat.png) |
 
-赞赏完全自愿，下载、使用和更新照常。点个 Star、分享项目或反馈问题，也都是支持。
+赞赏完全自愿，下载、使用和更新照常。点个 Star、分享项目或反馈问题，也都是支持。原项目的持续维护同样不易，欢迎也支持原作者。
 
-[关注作者（抖音）](https://v.douyin.com/x64M2NbYj0A/)
+[关注我（抖音）](https://v.douyin.com/joXBRUHtL6U/) · [关注原作者 xmz28（抖音）](https://v.douyin.com/x64M2NbYj0A/)
 
-Copyright © 2026 xmz28
+Copyright © 2026 XaoZzzzz（CarWithin-450SR 二次开发）· 原作 Copyright © 2026 xmz28

@@ -340,7 +340,11 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private weak var updateSheet: UIViewController?
     private var updateSheetAutomatic = false
     private static let projectURL = URL(string: "https://github.com/xmz28/CarWithin")!
+    private static let forkProjectURL = URL(string: "https://github.com/XaoZzzzz/CarWithin-450SR")!
     private static let releasesURL = projectURL.appendingPathComponent("releases")
+    /// 二开作者（本仓库维护者）的抖音主页。
+    private static let maintainerURL = URL(string: "https://v.douyin.com/joXBRUHtL6U/")!
+    /// 原作者 xmz28 的抖音主页（保留标注）。
     private static let authorURL = URL(string: "https://v.douyin.com/x64M2NbYj0A/")!
     private var lines: [String] = []
 
@@ -2507,6 +2511,9 @@ extension ReceiverViewController {
     private func aboutLinks() -> [SettingsRow] {
         [
             .externalLink(CWL("GitHub 项目"), icon: ("chevron.left.forwardslash.chevron.right", .systemIndigo)) {
+                UIApplication.shared.open(Self.forkProjectURL)
+            },
+            .externalLink(CWL("原作者仓库 xmz28"), icon: ("chevron.left.forwardslash.chevron.right", .systemMint)) {
                 UIApplication.shared.open(Self.projectURL)
             },
             .action(CWL("检查更新"), icon: ("arrow.clockwise.circle.fill", .systemBlue), detail: { [unowned self] in
@@ -2693,7 +2700,10 @@ extension ReceiverViewController {
                     .control(CWL("画中画开启时机"), icon: ("pip.fill", .systemIndigo), pictureInPictureTiming)
                 ]),
                 SettingsSection(CWL("支持"), [
-                    .externalLink(CWL("关注作者"), icon: ("heart.fill", .systemRed), detail: CWL("抖音")) {
+                    .externalLink(CWL("关注我"), icon: ("heart.fill", .systemRed), detail: CWL("抖音")) {
+                        UIApplication.shared.open(Self.maintainerURL)
+                    },
+                    .externalLink(CWL("关注原作者 xmz28"), icon: ("heart.text.square.fill", .systemPink), detail: CWL("抖音")) {
                         UIApplication.shared.open(Self.authorURL)
                     },
                     .page(CWL("请我喝杯咖啡"), icon: ("cup.and.saucer.fill", .systemOrange)) {
@@ -3472,7 +3482,7 @@ extension ReceiverViewController {
         page(CWL("关于")) { [unowned self] in
             [
                 SettingsSection([.view(self.aboutIdentityCard())]),
-                SettingsSection(footer: "Copyright © 2026 xmz28", self.aboutLinks())
+                SettingsSection(footer: "Copyright © 2026 XaoZzzzz（CarWithin-450SR 二次开发）· 原作 Copyright © 2026 xmz28", self.aboutLinks())
             ]
         }
     }
