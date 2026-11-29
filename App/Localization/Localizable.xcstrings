@@ -19517,6 +19517,28 @@
           }
         }
       }
+    },
+    "CarWithin-450SR 构建标识：{1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "CarWithin-450SR build stamp: {1}"
+          }
+        }
+      }
+    },
+    "当前构建": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current build"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

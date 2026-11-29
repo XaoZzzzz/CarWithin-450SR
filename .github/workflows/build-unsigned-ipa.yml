@@ -30,6 +30,19 @@ jobs:
             echo "No MFI secrets configured — building without bundled identity"
           fi
 
+      - name: Stamp build identity
+        run: |
+          STAMP="run-${GITHUB_RUN_ID} @$(git rev-parse --short HEAD)"
+          cat > App/BuildStamp.swift <<EOF
+          import Foundation
+
+          /// 构建标识：CI 构建时由 workflow 覆盖为「run 编号 + commit」。
+          enum BuildStamp {
+              static let stamp = "$STAMP"
+          }
+          EOF
+          echo "BuildStamp: $STAMP"
+
       - name: Generate project
         run: python3 Tools/generate_project.py
 
