@@ -840,7 +840,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         NotificationCenter.default.addObserver(self, selector: #selector(becameActive), name: UIApplication.didBecomeActiveNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(foregrounded), name: UIApplication.willEnterForegroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(backgrounded), name: UIApplication.didEnterBackgroundNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(airPlayAudioRouteChanged),
+        NotificationCenter.default.addObserver(self, selector: #selector(airPlayAudioRouteChanged(_:)),
             name: AVAudioSession.routeChangeNotification, object: nil)
         updateTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             self?.checkForUpdates(manual: false)
@@ -2270,10 +2270,12 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
     }
     @objc private func copyLog() {
-        var text = lines.joined(separator: "\n")
+        // 无条件前置构建标识 + 车把按键事件：保证任何时刻复制出来的日志都能确认实装版本与按键细节。
+        var header = [CWL("CarWithin-450SR 构建标识：{1}", [BuildStamp.stamp])]
         if !handlebarEventHistory.isEmpty {
-            text = ([CWL("—— 车把按键事件（最近 20 条）——")] + handlebarEventHistory + ["", CWL("—— 完整日志（最近 200 条）——")] + lines).joined(separator: "\n")
+            header += [CWL("—— 车把按键事件（最近 20 条）——")] + handlebarEventHistory + [""]
         }
+        let text = (header + [CWL("—— 完整日志（最近 200 条）——")] + lines).joined(separator: "\n")
         UIPasteboard.general.string = text
     }
     private func log(_ message: String) {
@@ -3193,12 +3195,29 @@ extension ReceiverViewController {
         refreshAirPlayPlaybackStatus()
     }
 
-    @objc private func airPlayAudioRouteChanged() {
+    @objc private func airPlayAudioRouteChanged(_ note: Notification) {
         DispatchQueue.main.async { [weak self] in
             guard let self else { return }
             self.refreshAirPlayPlaybackStatus()
-            self.log("当前声音路由：\(self.audioRouteDescription)")
+            let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            let reasonName = reasonRaw.flatMap { Self.routeReasonName($0) } ?? "?"
+            let old = (note.userInfo?["AVAudioSessionRouteChangeOldRouteKey"] as? AVAudioSessionRouteDescription)?.outputs.map { $0.portName } ?? []
+            self.log(CWL("当前声音路由：{1}（原因 {2}，原输出 {3}）", [self.audioRouteDescription, reasonName, old.joined(separator: "、")]))
             self.reloadVisibleSettings()
+        }
+    }
+
+    private static func routeReasonName(_ raw: UInt) -> String {
+        switch AVAudioSession.RouteChangeReason(rawValue: raw) {
+        case .unknown: return "unknown(0)"
+        case .newDeviceAvailable: return "newDeviceAvailable(1)"
+        case .oldDeviceUnavailable: return "oldDeviceUnavailable(2)"
+        case .categoryChange: return "categoryChange(3)"
+        case .override: return "override(4)"
+        case .wakeUp: return "wakeUp(5)"
+        case .noRouteMatchesNow: return "noRouteMatchesNow(6)"
+        case .routeConfigurationChange: return "routeConfigurationChange(7)"
+        default: return "raw(\(raw))"
         }
     }
 

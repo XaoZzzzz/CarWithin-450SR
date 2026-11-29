@@ -19539,6 +19539,39 @@
           }
         }
       }
+    },
+    "当前声音路由：{1}（原因 {2}，原输出 {3}）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio route: {1} (reason {2}, was: {3})"
+          }
+        }
+      }
+    },
+    "路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）→ 进入恢复流程": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route change → bike Bluetooth (reason {1}, was: {2}) → starting restore"
+          }
+        }
+      }
+    },
+    "路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）→ 该原因不做自动恢复": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route change → bike Bluetooth (reason {1}, was: {2}) → no auto-restore for this reason"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -304,8 +304,22 @@ final class HandlebarMediaBridge: NSObject {
     private func routeChanged(_ note: Notification) {
         let session = AVAudioSession.sharedInstance()
         let oldOutputs = (note.userInfo?["AVAudioSessionRouteChangeOldRouteKey"] as? AVAudioSessionRouteDescription)?.outputs ?? []
-        guard bikeAudioName(in: session.currentRoute.outputs) != nil,
-              bikeAudioName(in: oldOutputs) == nil else { return }
+        let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+        let reasonName = reasonRaw.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }.map { "\($0)" } ?? "?"
+        let currentIsBike = bikeAudioName(in: session.currentRoute.outputs) != nil
+        let oldHadBike = bikeAudioName(in: oldOutputs) != nil
+        // 诊断：车机蓝牙成为输出时的每次路由变化都留痕（含未触发恢复的原因）。
+        if currentIsBike && !oldHadBike {
+            let reason = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
+            let allowed = reason.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }.map { $0 == .routeConfigurationChange || $0 == .unknown } ?? false
+            let oldDesc = oldOutputs.map { $0.portName }.joined(separator: "、")
+            if allowed {
+                onEvent?(CWL("路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）→ 进入恢复流程", [reasonName, oldDesc]))
+            } else {
+                onEvent?(CWL("路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）→ 该原因不做自动恢复", [reasonName, oldDesc]))
+            }
+        }
+        guard currentIsBike, !oldHadBike else { return }
         guard restoresRoute else { return }
         // 只处理路由重新配置（ENT 抢占 / 手动切换），蓝牙刚连上时（newDeviceAvailable）不抢戏。
         guard let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
