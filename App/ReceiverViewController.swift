@@ -3208,15 +3208,15 @@ extension ReceiverViewController {
     }
 
     private static func routeReasonName(_ raw: UInt) -> String {
-        switch AVAudioSession.RouteChangeReason(rawValue: raw) {
-        case .unknown: return "unknown(0)"
-        case .newDeviceAvailable: return "newDeviceAvailable(1)"
-        case .oldDeviceUnavailable: return "oldDeviceUnavailable(2)"
-        case .categoryChange: return "categoryChange(3)"
-        case .override: return "override(4)"
-        case .wakeUp: return "wakeUp(5)"
-        case .noRouteMatchesNow: return "noRouteMatchesNow(6)"
-        case .routeConfigurationChange: return "routeConfigurationChange(7)"
+        switch raw {
+        case 0: return "unknown(0)"
+        case 1: return "newDeviceAvailable(1)"
+        case 2: return "oldDeviceUnavailable(2)"
+        case 3: return "categoryChange(3)"
+        case 4: return "override(4)"
+        case 5: return "wakeUp(5)"
+        case 6: return "noRouteMatchesNow(6)"
+        case 7: return "routeConfigurationChange(7)"
         default: return "raw(\(raw))"
         }
     }
