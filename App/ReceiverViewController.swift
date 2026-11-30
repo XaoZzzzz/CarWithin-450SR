@@ -3211,7 +3211,7 @@ extension ReceiverViewController {
             self.refreshAirPlayPlaybackStatus()
             let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
             let reasonName = reasonRaw.flatMap { Self.routeReasonName($0) } ?? "?"
-            let old = (note.userInfo?["AVAudioSessionRouteChangeOldRouteKey"] as? AVAudioSessionRouteDescription)?.outputs.map { $0.portName } ?? []
+            let old = (note.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription)?.outputs.map { $0.portName } ?? []
             self.log(CWL("当前声音路由：{1}（原因 {2}，原输出 {3}）", [self.audioRouteDescription, reasonName, old.joined(separator: "、")]))
             self.reloadVisibleSettings()
         }

@@ -19616,6 +19616,17 @@
           }
         }
       }
+    },
+    "路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Route change → bike Bluetooth (reason {1}, was: {2})"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
