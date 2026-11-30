@@ -107,18 +107,24 @@ final class HandlebarMediaBridge: NSObject {
     // MARK: - 启停（投屏运行期间启用）
 
     func start() {
-        guard isEnabled, observation == nil else { return }
-        lastVolume = AVAudioSession.sharedInstance().outputVolume
-        observation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
-            guard let self, let new = change.newValue else { return }
-            DispatchQueue.main.async { self.volumeChanged(from: self.lastVolume, to: new) }
+        // 音量切歌 / 通话检测依赖 isEnabled；路由自动恢复独立于它——
+        // 只要有 restoresRoute 开关就装监听（v0.2.4 及之前绑死在 isEnabled 上，
+        // 车把切歌没开时抢占通道的自动恢复完全失效）。
+        if isEnabled {
+            if observation == nil {
+                lastVolume = AVAudioSession.sharedInstance().outputVolume
+                observation = AVAudioSession.sharedInstance().observe(\.outputVolume, options: [.new]) { [weak self] _, change in
+                    guard let self, let new = change.newValue else { return }
+                    DispatchQueue.main.async { self.volumeChanged(from: self.lastVolume, to: new) }
+                }
+                let observer = CXCallObserver()
+                observer.setDelegate(self, queue: .main)
+                callObserver = observer
+                if forwardsEntKey { installEntForward() }
+                log("车把按键桥已启用（短按切歌 · 按住微调音量 · 长按 2 秒调音量）")
+            }
         }
-        let observer = CXCallObserver()
-        observer.setDelegate(self, queue: .main)
-        callObserver = observer
-        if forwardsEntKey { installEntForward() }
-        installRouteWatch()
-        log("车把按键桥已启用（短按切歌 · 按住微调音量 · 长按 2 秒调音量）")
+        if restoresRoute { installRouteWatch() }
     }
 
     func stop() {

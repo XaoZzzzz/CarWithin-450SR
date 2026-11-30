@@ -347,6 +347,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     /// 原作者 xmz28 的抖音主页（保留标注）。
     private static let authorURL = URL(string: "https://v.douyin.com/x64M2NbYj0A/")!
     private var lines: [String] = []
+    /// 日志获取接口：测试时浏览器打开 http://<iPhone IP>:8090/logs 拿全量日志。
+    private let logServer = LogServer()
 
     // MARK: 自动启动（连车机蓝牙 / 仪表 Wi-Fi）
     private let autoStartBluetoothSwitch = UISwitch()
@@ -1649,7 +1651,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             guard let self else { return }
             self.handlebarLastEvent = message
             self.handlebarEventHistory.append(message)
-            if self.handlebarEventHistory.count > 20 { self.handlebarEventHistory.removeFirst(self.handlebarEventHistory.count - 20) }
+            if self.handlebarEventHistory.count > 100 { self.handlebarEventHistory.removeFirst(self.handlebarEventHistory.count - 100) }
             self.log(message)
         }
         // 车把按键 → CarPlay HID 媒体键 / 电话 hookSwitch。
@@ -1669,9 +1671,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         bridge.restoresVolume = handlebarRestoreSwitch.isOn
         bridge.forwardsEntKey = handlebarEntSwitch.isOn
         bridge.restoresRoute = handlebarRouteSwitch.isOn
-        // 运行中即时生效。
+        // 运行中即时生效。路由恢复独立于车把切歌开关。
         bridge.stop()
-        if running && bridge.isEnabled { bridge.start() }
+        if running && (bridge.isEnabled || bridge.restoresRoute) { bridge.start() }
         reloadVisibleSettings()
     }
 
@@ -1904,6 +1906,16 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         view.endEditing(true)
         running = true; modeControl.isEnabled = false; setEditing(false)
         HandlebarMediaBridge.shared.start()
+        logServer.start(logProvider: { [weak self] in
+            guard let self else { return "" }
+            var text = [CWL("CarWithin-450SR 构建标识：{1}", [BuildStamp.stamp])]
+            if !self.handlebarEventHistory.isEmpty {
+                text += [CWL("—— 车把按键事件（最近 {1} 条）——", [String(self.handlebarEventHistory.count)])] + self.handlebarEventHistory
+            }
+            text += [CWL("—— 完整日志（最近 {1} 条）——", [String(self.lines.count)])] + self.lines
+            return text.joined(separator: "\n")
+        })
+        log(CWL("日志接口：http://{1}:8090/logs（浏览器打开可取全量日志）", [config.address]))
         antBMS.recordingVehicleName = headUnitOutput.selectedTitle
         antBMS.setReceiving(true)
         startButton.setTitle(CWL("停止接收"), for: .normal)
@@ -1985,6 +1997,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     private func stop() {
         HandlebarMediaBridge.shared.stop()
+        logServer.stop()
         antBMS.setReceiving(false)
         localStartupID = nil
         networkStartupTask?.cancel()
@@ -2277,14 +2290,14 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         // 无条件前置构建标识 + 车把按键事件：保证任何时刻复制出来的日志都能确认实装版本与按键细节。
         var header = [CWL("CarWithin-450SR 构建标识：{1}", [BuildStamp.stamp])]
         if !handlebarEventHistory.isEmpty {
-            header += [CWL("—— 车把按键事件（最近 20 条）——")] + handlebarEventHistory + [""]
+            header += [CWL("—— 车把按键事件（最近 {1} 条）——", [String(handlebarEventHistory.count)])] + handlebarEventHistory + [""]
         }
-        let text = (header + [CWL("—— 完整日志（最近 200 条）——")] + lines).joined(separator: "\n")
+        let text = (header + [CWL("—— 完整日志（最近 {1} 条）——", [String(lines.count)])] + lines).joined(separator: "\n")
         UIPasteboard.general.string = text
     }
     private func log(_ message: String) {
         let timestamp = DateFormatter.localizedString(from: Date(), dateStyle: .none, timeStyle: .medium)
-        lines.append("\(timestamp)  \(message)"); if lines.count > 200 { lines.removeFirst(lines.count - 200) }
+        lines.append("\(timestamp)  \(message)"); if lines.count > 1000 { lines.removeFirst(lines.count - 1000) }
         if logView.window != nil {
             logView.text = lines.joined(separator: "\n")
             if !logView.text.isEmpty { logView.scrollRangeToVisible(NSRange(location: logView.text.utf16.count - 1, length: 1)) }

@@ -19627,6 +19627,39 @@
           }
         }
       }
+    },
+    "日志接口：http://{1}:8090/logs（浏览器打开可取全量日志）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Log endpoint: http://{1}:8090/logs (open in a browser for the full log)"
+          }
+        }
+      }
+    },
+    "—— 车把按键事件（最近 {1} 条）——": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—— Handlebar key events (last {1}) ——"
+          }
+        }
+      }
+    },
+    "—— 完整日志（最近 {1} 条）——": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "—— Full log (last {1}) ——"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
