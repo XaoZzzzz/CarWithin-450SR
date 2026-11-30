@@ -70,7 +70,7 @@ final class HandlebarMediaBridge: NSObject {
     private var routeObserver: NSObjectProtocol?
     private var lastRouteRestoreAt: TimeInterval = 0
     /// 最近一次非车机输出，作为旧路由为空时的兜底恢复目标。
-    private var lastNonBikeOutput: (portType: AVAudioSessionPortType, portName: String)?
+    private var lastNonBikeOutput: (portType: AVAudioSession.Port, portName: String)?
 
     var isEnabled: Bool {
         get { UserDefaults.standard.bool(forKey: Self.enabledKey) }
