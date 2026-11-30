@@ -40,7 +40,7 @@ final class LogServer {
         connection.start(queue: queue)
         connection.receive(minimumIncompleteLength: 1, maximumLength: 16 * 1024) { [weak self] _, _, _, error in
             guard let self, error == nil else { connection.cancel(); return }
-            let body = Data(self.logProvider?().utf8)
+            let body = Data((self.logProvider?() ?? "").utf8)
             let header = "HTTP/1.1 200 OK\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: \(body.count)\r\nConnection: close\r\n\r\n"
             connection.send(content: Data(header.utf8) + body, completion: .contentProcessed { _ in
                 connection.cancel()
