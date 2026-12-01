@@ -44,6 +44,8 @@ final class HandlebarMediaBridge: NSObject {
     private static let longPressThreshold: TimeInterval = 2.0
     /// 长按结束后静默多久退出音量调整模式。
     private static let longPressEndWindow: TimeInterval = 0.6
+    /// 抢占后等待多久再恢复（给系统路由稳定时间；0.8 秒内声音会从车机漏出来，尽量缩短）。
+    private static let routeRestoreDelay: TimeInterval = 0.4
 
     private var observation: NSKeyValueObservation?
     private var lastVolume: Float = AVAudioSession.sharedInstance().outputVolume
@@ -315,7 +317,7 @@ final class HandlebarMediaBridge: NSObject {
         // 导致下面的恢复分支永远走不到（v0.2.3 及之前的行为）。
         let oldOutputs = (note.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription)?.outputs ?? []
         let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
-        let reasonName = reasonRaw.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }.map { "\($0)" } ?? "?"
+        let reasonName = reasonRaw.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }.map { Self.reasonName($0) } ?? "?"
         let currentIsBike = bikeAudioName(in: session.currentRoute.outputs) != nil
         let oldHadBike = bikeAudioName(in: oldOutputs) != nil
         let oldDesc = oldOutputs.map { $0.portName }.joined(separator: "、")
@@ -337,31 +339,72 @@ final class HandlebarMediaBridge: NSObject {
         let oldPrimary = oldOutputs.first
         switch oldPrimary?.portType {
         case .builtInSpeaker:
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.routeRestoreDelay) { [weak self] in
                 guard let self, self.restoresRoute else { return }
                 guard self.bikeAudioName(in: AVAudioSession.sharedInstance().currentRoute.outputs) != nil else { return }
                 try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
                 self.onEvent?(CWL("车机抢占声音通道 → 已恢复扬声器输出"))
             }
         case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE:
-            onEvent?(CWL("车机抢占了声音通道（原输出：{1}）。iOS 无法自动切回蓝牙设备，请在控制中心选回", [oldPrimary?.portName ?? "?"]))
+            onEvent?(CWL("车机抢占了声音通道（原输出：{1}），正在尝试自动切回", [oldPrimary?.portName ?? "?"]))
+            tryRestoreBluetooth(delay: Self.routeRestoreDelay)
         default:
             // 旧输出仍为空（少数 iOS 版本不填）：用最近记录的非车机输出兜底。
             if let fallback = lastNonBikeOutput {
                 switch fallback.portType {
                 case .builtInSpeaker:
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + Self.routeRestoreDelay) { [weak self] in
                         guard let self, self.restoresRoute else { return }
                         guard self.bikeAudioName(in: AVAudioSession.sharedInstance().currentRoute.outputs) != nil else { return }
                         try? AVAudioSession.sharedInstance().overrideOutputAudioPort(.speaker)
                         self.onEvent?(CWL("车机抢占声音通道 → 已恢复扬声器输出"))
                     }
                 case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE:
-                    onEvent?(CWL("车机抢占了声音通道（原输出：{1}）。iOS 无法自动切回蓝牙设备，请在控制中心选回", [fallback.portName]))
+                    onEvent?(CWL("车机抢占了声音通道（原输出：{1}），正在尝试自动切回", [fallback.portName]))
+                    tryRestoreBluetooth(delay: Self.routeRestoreDelay)
                 default:
                     break
                 }
             }
+        }
+    }
+
+    /// iOS 没有公开 API 可以指定某个蓝牙设备作为输出。尽力而为的招：
+    /// 短暂失活再重新激活本 App 的音频会话——iOS 重新激活时常会回到该 App
+    /// 最近一次使用的输出设备，若耳机仍处于连接状态则有概率自动切回。
+    /// 失败也无害（输出维持车机），此时仍需从控制中心手动选回。
+    private func tryRestoreBluetooth(delay: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+            guard let self, self.restoresRoute else { return }
+            let session = AVAudioSession.sharedInstance()
+            // 已经不在车机上（手动切回或抢占短暂），无需处理。
+            guard self.bikeAudioName(in: session.currentRoute.outputs) != nil else { return }
+            try? session.setActive(false, options: [.notifyOthersOnDeactivation])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                try? session.setActive(true)
+                let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+                let names = outputs.map { $0.portName }.joined(separator: "、")
+                if self.bikeAudioName(in: outputs) != nil {
+                    self.onEvent?(CWL("自动切回未成功（当前输出 {1}），请从控制中心选回耳机", [names]))
+                } else {
+                    self.onEvent?(CWL("已自动切回输出：{1}", [names]))
+                }
+            }
+        }
+    }
+
+    private static func reasonName(_ reason: AVAudioSession.RouteChangeReason) -> String {
+        switch reason {
+        case .unknown: return "unknown(0)"
+        case .newDeviceAvailable: return "newDeviceAvailable(1)"
+        case .oldDeviceUnavailable: return "oldDeviceUnavailable(2)"
+        case .categoryChange: return "categoryChange(3)"
+        case .override: return "override(4)"
+        case .wakeFromSleep: return "wakeFromSleep(5)"
+        case .noRouteMatchesNow: return "noRouteMatchesNow(6)"
+        case .routeConfigurationChange: return "routeConfigurationChange(7)"
+        case .setCategory: return "setCategory(8)"
+        default: return "raw(\(reason.rawValue))"
         }
     }
 
