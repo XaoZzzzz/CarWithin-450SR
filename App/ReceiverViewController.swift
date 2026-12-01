@@ -1839,6 +1839,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             antBMS.setReceiving(true)
             receiverPicker.isEnabled = false; receiverBrowser.stop()
             UIApplication.shared.isIdleTimerDisabled = true
+            startRuntimeServices(address: target.address)
             startButton.setTitle(CWL("停止 iPad 连接"), for: .normal)
             log(CWL("正在请求把本机 CarPlay 投送到 {1}（{2}:{3}）", [String(describing: target.name), String(describing: target.address), String(describing: target.port)]))
             sameDevice.start(configuration: config, identity: identity, expectsLocalControl: false)
@@ -1873,6 +1874,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             startButton.configuration?.image = UIImage(systemName: "stop.fill")
             statusLabel.text = CWL("正在启动本机 CarPlay…")
             UIApplication.shared.isIdleTimerDisabled = true
+            startRuntimeServices(address: address)
             let startupID = UUID()
             localStartupID = startupID
             receiver.onListening = { [weak self] port in
@@ -1905,17 +1907,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         if keepAliveSwitch.isOn { keepAlive.start() }
         view.endEditing(true)
         running = true; modeControl.isEnabled = false; setEditing(false)
-        HandlebarMediaBridge.shared.start()
-        logServer.start(logProvider: { [weak self] in
-            guard let self else { return "" }
-            var text = [CWL("CarWithin-450SR 构建标识：{1}", [BuildStamp.stamp])]
-            if !self.handlebarEventHistory.isEmpty {
-                text += [CWL("—— 车把按键事件（最近 {1} 条）——", [String(self.handlebarEventHistory.count)])] + self.handlebarEventHistory
-            }
-            text += [CWL("—— 完整日志（最近 {1} 条）——", [String(self.lines.count)])] + self.lines
-            return text.joined(separator: "\n")
-        })
-        log(CWL("日志接口：http://{1}:8090/logs（浏览器打开可取全量日志）", [config.address]))
+        startRuntimeServices(address: config.address)
         antBMS.recordingVehicleName = headUnitOutput.selectedTitle
         antBMS.setReceiving(true)
         startButton.setTitle(CWL("停止接收"), for: .normal)
@@ -1993,6 +1985,23 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                 return
             }
         }
+    }
+
+    /// 车把按键桥 + 日志接口：所有投屏模式都必须启用。
+    /// v0.2.5 及之前只挂在「接收」分支上，春风仪表使用的「本机 CarPlay」分支漏调，
+    /// 导致 ENT 抢占恢复、按键切歌与 /logs 接口在该模式下完全不生效。
+    private func startRuntimeServices(address: String) {
+        HandlebarMediaBridge.shared.start()
+        logServer.start(logProvider: { [weak self] in
+            guard let self else { return "" }
+            var text = [CWL("CarWithin-450SR 构建标识：{1}", [BuildStamp.stamp])]
+            if !self.handlebarEventHistory.isEmpty {
+                text += [CWL("—— 车把按键事件（最近 {1} 条）——", [String(self.handlebarEventHistory.count)])] + self.handlebarEventHistory
+            }
+            text += [CWL("—— 完整日志（最近 {1} 条）——", [String(self.lines.count)])] + self.lines
+            return text.joined(separator: "\n")
+        })
+        log(CWL("日志接口：http://{1}:8090/logs（浏览器打开可取全量日志）", [address]))
     }
 
     private func stop() {
