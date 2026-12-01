@@ -401,9 +401,7 @@ final class HandlebarMediaBridge: NSObject {
         case .categoryChange: return "categoryChange(3)"
         case .override: return "override(4)"
         case .wakeFromSleep: return "wakeFromSleep(5)"
-        case .noRouteMatchesNow: return "noRouteMatchesNow(6)"
         case .routeConfigurationChange: return "routeConfigurationChange(7)"
-        case .setCategory: return "setCategory(8)"
         default: return "raw(\(reason.rawValue))"
         }
     }
