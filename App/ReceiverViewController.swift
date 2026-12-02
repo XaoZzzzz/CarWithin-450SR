@@ -1645,7 +1645,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         handlebarRestoreSwitch.isOn = HandlebarMediaBridge.shared.restoresVolume
         handlebarEntSwitch.isOn = HandlebarMediaBridge.shared.forwardsEntKey
         handlebarRouteSwitch.isOn = HandlebarMediaBridge.shared.restoresRoute
-        handlebarVolumeGestureSwitch.isOn = HandlebarMediaBridge.shared.volumeGestureEnabled
+        handlebarVolumeGestureSwitch.isOn = HandlebarMediaBridge.shared.longPressSkipEnabled
         [handlebarSwitch, handlebarDirectionSwitch, handlebarRestoreSwitch, handlebarEntSwitch, handlebarRouteSwitch, handlebarVolumeGestureSwitch].forEach {
             $0.addTarget(self, action: #selector(handlebarSettingsChanged), for: .valueChanged)
         }
@@ -1673,7 +1673,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         bridge.restoresVolume = handlebarRestoreSwitch.isOn
         bridge.forwardsEntKey = handlebarEntSwitch.isOn
         bridge.restoresRoute = handlebarRouteSwitch.isOn
-        bridge.volumeGestureEnabled = handlebarVolumeGestureSwitch.isOn
+        bridge.longPressSkipEnabled = handlebarVolumeGestureSwitch.isOn
         // 运行中即时生效。路由恢复独立于车把切歌开关。
         bridge.stop()
         if running && (bridge.isEnabled || bridge.restoresRoute) { bridge.start() }
@@ -1683,9 +1683,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func handlebarPage() -> SettingsPageController {
         page(CWL("车把按键")) { [unowned self] in
             [
-                SettingsSection(footer: CWL("iOS 只把车把长按照发的切歌命令（AVRCP 上一曲/下一曲）交给「正在播放」的音乐 App。原车蓝牙直连时音乐 App 就是它，所以长按能切歌，耳机同时连着也不影响；启动 CarPlay 后媒体控制被会话接管，长按可能不再生效。本页默认是「诊断模式」：只记录每次音量步进、当前输出，以及按键前后 Now Playing 的曲目，不切歌、不改音量。只有打开下面的实验开关，才会用音量步进反推按键——这个信号分不清手机键、耳机键和车把键，会误判。"), [
+                SettingsSection(footer: CWL("实测投屏状态下：短按车把 ▲/▼ 只改变 1 步音量（调音量），长按则每约 0.17 秒改变 1 步（1 秒约 6 步）。因此本功能把「连续快速 ≥3 步」识别为长按 → 切歌一次，并把长按期间被拉高的音量拨回；短按和慢速连按一律不干预，按原样调音量。手机实体音量键由系统通知识别并忽略，不会误切。耳机本地音量键无法与车把区分：短按不切歌，长按可能被当成车把长按。"), [
                     .control(CWL("启用车把按键桥"), icon: ("music.note", .systemGreen), handlebarSwitch),
-                    .control(CWL("实验：用音量推断切歌"), icon: ("exclamationmark.triangle", .systemOrange), handlebarVolumeGestureSwitch),
+                    .control(CWL("长按 ▲/▼ 切歌"), icon: ("music.note.list", .systemPurple), handlebarVolumeGestureSwitch),
                     .control(CWL("上=上一曲、下=下一曲"), icon: ("arrow.up.arrow.down", .systemBlue), handlebarDirectionSwitch),
                     .control(CWL("切歌后恢复音量"), icon: ("speaker.wave.2", .systemOrange), handlebarRestoreSwitch),
                     .control(CWL("ENT 键转 CarPlay 暂停"), icon: ("hand.raised", .systemRed), handlebarEntSwitch),

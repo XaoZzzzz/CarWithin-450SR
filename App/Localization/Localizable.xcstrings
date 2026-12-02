@@ -8678,6 +8678,17 @@
         }
       }
     },
+    "实测投屏状态下：短按车把 ▲/▼ 只改变 1 步音量（调音量），长按则每约 0.17 秒改变 1 步（1 秒约 6 步）。因此本功能把「连续快速 ≥3 步」识别为长按 → 切歌一次，并把长按期间被拉高的音量拨回；短按和慢速连按一律不干预，按原样调音量。手机实体音量键由系统通知识别并忽略，不会误切。耳机本地音量键无法与车把区分：短按不切歌，长按可能被当成车把长按。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Measured while mirroring: a short press on the handlebar ▲/▼ changes the volume by exactly 1 step (volume adjustment), while a long press changes it about every 0.17 s (≈6 steps per second). This feature therefore treats three or more rapid consecutive steps as a long press → skips one track and pulls the volume back to where it was. Short presses and slow repeated presses are left alone and adjust the volume as usual. The phone's own volume keys are recognised via a system notification and ignored, so they never skip tracks. A headset's own volume keys cannot be told apart from the handlebar: a short press won't skip, a long press may be treated as a handlebar long press."
+          }
+        }
+      }
+    },
     "实验性功能": {
       "extractionState": "manual",
       "localizations": {
@@ -18097,13 +18108,13 @@
         }
       }
     },
-    "车把按键桥已启用（诊断模式：只记录音量步进与 Now Playing，不介入按键判定）": {
+    "车把按键桥已启用（长按 ▲/▼ 切歌 · 短按调音量 · 手机音量键已过滤）": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Handlebar bridge on (diagnostic mode: only logs volume steps and Now Playing, never acts on them)"
+            "value": "Handlebar bridge on (long-press ▲/▼ skips tracks · short press adjusts volume · phone volume keys filtered)"
           }
         }
       }
@@ -19240,6 +19251,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "错误"
+          }
+        }
+      }
+    },
+    "长按 ▲/▼ 切歌": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Long-press ▲/▼ to skip tracks"
           }
         }
       }

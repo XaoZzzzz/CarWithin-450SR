@@ -3,24 +3,19 @@
 //
 // 车把按键桥（HandlebarMediaBridge）
 //
-// 450SR 车把的上/下键在投屏状态下经车机蓝牙以 AVRCP 绝对音量命令送达 iPhone
-// （每按一下系统音量变化 1 步，共 16 步）。iOS 不向第三方 App 开放「拦截音量键」的 API，
-// 只能观察 AVAudioSession.outputVolume 的变化。本模块：
-//   1. KVO 观察音量步进 → 判定短按/长按（实测车把按住时步进间隔可能大于 0.3 秒，
-//      因此判定不依赖「步进是否连续」，而看窗口内的步进次数与总时长）：
-//      单次步进（0.5 秒内无后续步进）→ CarPlay HID 媒体键切歌，并把音量复位；
-//      0.5 秒内累计 ≥3 次步进视为「按住」：松手后音量保持（有意微调，不切歌不复位）；
-//      按住且从首次步进起累计 ≥2 秒 → 音量调整模式，音量真实变化，松手 0.6 秒后结束；
-//   2. 来电响铃或通话中按下按键 → CarPlay HID 电话 hookSwitch（接听/挂断）；
-//   3. 短按确认后把音量一次性复位到按键前的值；复位引发的音量回调按「期望值」精确忽略，
-//      不再使用时间静默窗（避免吞掉紧接着的下一次按键）；
-//   4. ENT 键：AVRCP 播放/暂停命令由系统直接交给正在播放的音乐 App 处理，
-//      本 App 的 MPRemoteCommandCenter 注册收不到，命令层无法拦截。若本 App 恰好是
-//      正在播放的 App（罕见）则吞掉并改发 CarPlay HID 媒体键；
+// 450SR 车把的上/下键在投屏状态下由车机经蓝牙以 AVRCP 绝对音量下发，而不是
+// 「上一曲/下一曲」命令——实测：短按只改变 1 步系统音量（0.0625），长按约每
+// 0.17 秒改变 1 步（长按 1 秒 ≈ 6 步）。所以「长按切歌」只能在音量通道上重建：
+//   1. 连续快速步进（相邻间隔 ≤0.32 秒）累计 ≥3 步 → 判定长按 → 发 CarPlay HID
+//      媒体键切歌一次，并把长按期间被拉高的音量拨回原值；
+//   2. 短按（1 步）与慢速连按一律不干预——按原样调音量，不复位、不切歌；
+//   3. 手机实体音量键由系统私有通知（reason 含 ExplicitVolumeButton）识别并忽略；
+//      耳机本地音量键无法与车把区分：短按不切歌，长按可能被当成车把长按；
+//   4. 来电响铃或通话中按下按键 → CarPlay HID 电话 hookSwitch（接听/挂断）；
 //   5. 车机抢占声音通道的自动恢复：监听路由变化，当输出被切到车机蓝牙——
-//      原输出是扬声器则自动 override 回扬声器；原输出是蓝牙耳机则提示到控制中心
-//      选回（iOS 无公开 API 可指定某个蓝牙设备输出）。10 秒内不反复抢，避免与
-//      用户手动切换打架。
+//      原输出是扬声器则自动 override 回扬声器；原输出是蓝牙耳机则尝试重激活会话
+//      切回，失败发系统通知提醒（iOS 无公开 API 可指定某个蓝牙设备输出）。
+//   6. 诊断：每次音量步进后对比系统 Now Playing 标题，判断系统有没有自己切歌。
 
 import AVFoundation
 import MediaPlayer
@@ -36,23 +31,15 @@ final class HandlebarMediaBridge: NSObject {
     private static let restoreKey = "handlebarRestoreVolume"
     private static let blockEntKey = "handlebarBlockEnt"
     private static let routeRestoreKey = "handlebarRouteRestore"
-    /// 实验开关：用「音量步进」反推车把按键（默认关）。
-    ///
-    /// iOS 只把车机的 AVRCP 传输键（长按切歌）交给 Now Playing App，音量步进是一个
-    /// 无法区分来源的信号（手机键 / 耳机键 / 车把键都是「音量变了 1 步」）。早期版本
-    /// 默认开启，导致手机和耳机音量键被误判成切歌。现在默认关闭，只做记录与诊断；
-    /// 只有在确认车机不发精确按键、且愿意接受误判时才手动打开。
-    private static let volumeGestureKey = "handlebarVolumeGesture"
+    /// 长按车把 ▲/▼ 切歌（默认开）。实测短按 = 1 步音量、长按 1 秒 ≈ 6 步，
+    /// 因此用「连续快速步进」识别长按；短按和慢速连按一律当调音量，不干预。
+    private static let longPressSkipKey = "handlebarLongPressSkip"
+    /// 相邻步进的间隔上限：小于它才算「按住」的连续步进（实测长按约 0.17 秒一步）。
+    private static let rapidStepGap: TimeInterval = 0.32
+    /// 连续多少步算长按（短按只有 1 步）。
+    private static let longPressSteps = 3
 
-    /// 单次按键判定窗：最后一步进之后静默多久才算松手（需大于车把按住时的步进间隔）。
-    private static let singleTapWindow: TimeInterval = 0.5
-    /// 按住判定：窗口内累计多少次步进后视为按住（≥3 避免把一次按键的多次回调误判）。
-    private static let holdStepCount = 3
-    /// 长按阈值：从首次步进起累计多久后转入音量调整模式。
-    private static let longPressThreshold: TimeInterval = 2.0
-    /// 长按结束后静默多久退出音量调整模式。
-    private static let longPressEndWindow: TimeInterval = 0.6
-    /// 抢占后等待多久再恢复（给系统路由稳定时间；0.8 秒内声音会从车机漏出来，尽量缩短）。
+    /// 抢占后等待多久再恢复（给系统路由稳定时间；0.4 秒内声音会从车机漏出来，尽量缩短）。
     private static let routeRestoreDelay: TimeInterval = 0.4
 
     private var observation: NSKeyValueObservation?
@@ -70,14 +57,15 @@ final class HandlebarMediaBridge: NSObject {
     private var incomingCall = false
     private var onGoingCall = false
 
-    // 短按/长按状态机
-    private var windowStart: TimeInterval = 0
+    // 长按判定状态
     private var baseVolume: Float = 0
-    private var stepCount = 0
-    private var holdPending = false
     private var lastStepUp = false
-    private var volumeAdjusting = false
+    private var rapidSteps = 0
+    private var lastStepAt: TimeInterval = 0
+    private var longPressFired = false
     private var pendingTap: DispatchWorkItem?
+    /// 诊断节流：长按 1 秒有 6 步，没必要 6 条。
+    private var lastDiagAt: TimeInterval = 0
 
     // ENT（AVRCP 播放/暂停）转发
     private var entHandlers: [Any] = []
@@ -110,10 +98,10 @@ final class HandlebarMediaBridge: NSObject {
         get { UserDefaults.standard.object(forKey: Self.routeRestoreKey) == nil ? true : UserDefaults.standard.bool(forKey: Self.routeRestoreKey) }
         set { UserDefaults.standard.set(newValue, forKey: Self.routeRestoreKey) }
     }
-    /// 实验：用音量步进反推车把按键（默认关，见 volumeGestureKey 注释）。
-    var volumeGestureEnabled: Bool {
-        get { UserDefaults.standard.bool(forKey: Self.volumeGestureKey) }
-        set { UserDefaults.standard.set(newValue, forKey: Self.volumeGestureKey) }
+    /// 长按车把 ▲/▼ 切歌（默认开，短按照旧调音量）。
+    var longPressSkipEnabled: Bool {
+        get { UserDefaults.standard.object(forKey: Self.longPressSkipKey) == nil ? true : UserDefaults.standard.bool(forKey: Self.longPressSkipKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.longPressSkipKey) }
     }
 
     /// 按键事件的回调（用于日志与 UI 提示）。
@@ -143,7 +131,7 @@ final class HandlebarMediaBridge: NSObject {
                 observer.setDelegate(self, queue: .main)
                 callObserver = observer
                 if forwardsEntKey { installEntForward() }
-                log("车把按键桥已启用（诊断模式：只记录音量步进与 Now Playing，不介入按键判定）")
+                log("车把按键桥已启用（长按 ▲/▼ 切歌 · 短按调音量 · 手机音量键已过滤）")
             }
         }
         if restoresRoute { installRouteWatch() }
@@ -176,9 +164,9 @@ final class HandlebarMediaBridge: NSObject {
         onGoingCall = false
         pendingTap?.cancel()
         pendingTap = nil
-        volumeAdjusting = false
-        holdPending = false
-        windowStart = 0
+        rapidSteps = 0
+        longPressFired = false
+        lastStepAt = 0
         removeEntForward()
         removeRouteWatch()
         if isEnabled { log("车把按键桥已停用") }
@@ -225,101 +213,89 @@ final class HandlebarMediaBridge: NSObject {
         let delta = new - old
         guard abs(delta) >= Self.stepSize / 2 else { return }
 
-        // 诊断（始终记录，不改行为）：把每一次音量变化连同「系统有没有自己切歌」写进日志。
+        // 诊断（节流 1 秒，避免长按 6 步刷 6 条）：记录音量变化 + 系统有没有自己切歌。
         // 这一步是为了回答一个关键问题——投屏状态下，车把长按发出的 AVRCP 传输键
         // 到底有没有被 iOS 交给正在放歌的音乐 App。Now Playing 的标题变了就说明交给了。
-        let steps = max(1, Int((abs(delta) / Self.stepSize).rounded()))
-        NowPlayingProbe.shared.noteVolumeStep(
-            up: delta > 0,
-            steps: steps,
-            route: Self.outputSummary(),
-            gestureEnabled: volumeGestureEnabled,
-            onEvent: onEvent
-        )
-
-        // 默认只诊断、不干预：音量步进交给系统按原车逻辑处理（短按调音量）。
-        // 只有手动打开「实验：音量推断车把按键」才走下面的状态机。
-        guard volumeGestureEnabled else { return }
-
-        // 实验模式的来源过滤：手机实体音量键（私有通知 reason 含 ExplicitVolumeButton）
-        // 与蓝牙耳机本地音量键（当前输出是非车机蓝牙）都不是车把按键——忽略并清理手势状态。
-        let recentButton = lastVolumeFromExplicitButton.yes
-            && ProcessInfo.processInfo.systemUptime - lastVolumeFromExplicitButton.at < 1.0
-        if recentButton || isHeadphoneOutput() {
-            windowStart = 0; holdPending = false; volumeAdjusting = false
-            pendingTap?.cancel(); pendingTap = nil
-            return
+        if now - lastDiagAt > 1.0 {
+            lastDiagAt = now
+            let steps = max(1, Int((abs(delta) / Self.stepSize).rounded()))
+            NowPlayingProbe.shared.noteVolumeStep(
+                up: delta > 0,
+                steps: steps,
+                route: Self.outputSummary(),
+                gestureEnabled: longPressSkipEnabled,
+                onEvent: onEvent
+            )
         }
+
+        // 长按切歌。实测（v0.2.9 日志）：投屏状态下短按 = 1 步音量，长按 1 秒 = 6 步
+        // （约每 0.17 秒 1 步）。车机不会为长按发 AVRCP 上一曲/下一曲，只发连续绝对音量，
+        // 所以「长按切歌」只能在音量通道上重建，但方向必须反过来：
+        //   短按 / 慢速连按 → 调音量（不干预，音量保留）
+        //   连续快速 ≥3 步 → 切歌一次，并把长按期间拉高的音量拨回
+        guard longPressSkipEnabled else { return }
 
         let isUp = delta > 0
         lastStepUp = isUp
 
+        // 手机实体音量键（私有通知可识别）：完全忽略，且不打断正在进行的车把长按。
+        if lastVolumeFromExplicitButton.yes,
+           now - lastVolumeFromExplicitButton.at < 0.8 {
+            return
+        }
+
         if incomingCall || onGoingCall {
             pendingTap?.cancel(); pendingTap = nil
-            volumeAdjusting = false
+            rapidSteps = 0
+            longPressFired = false
             onCommand?(.hookSwitch)
             onEvent?("车把「\(isUp ? "上" : "下")」键 → \(incomingCall ? "接听来电" : "挂断通话")")
             return
         }
 
-        // 步进序列开始：记录窗口起点与音量基准。
-        if windowStart == 0 {
-            windowStart = now
-            baseVolume = old
-            stepCount = 0
-            holdPending = false
+        // 相邻步进间隔够短才算「按住」——快速连按（间隔通常 > 0.3 秒）不会被误判。
+        if now - lastStepAt <= Self.rapidStepGap {
+            rapidSteps += 1
+        } else {
+            rapidSteps = 1
+            baseVolume = old            // 新序列的音量基准 = 首步之前的值
+            longPressFired = false
         }
-        stepCount += 1
-        let elapsed = now - windowStart
-        Log.i("Handlebar", "音量步进 #\(stepCount)（\(isUp ? "+" : "-")1，窗口 \(String(format: "%.2f", elapsed))s）")
-        if !holdPending && stepCount >= Self.holdStepCount {
-            holdPending = true
-            onEvent?("车把按住（窗口内第 \(stepCount) 次步进）")
+        lastStepAt = now
+
+        if rapidSteps == Self.longPressSteps && !longPressFired {
+            longPressFired = true
+            fireLongPress(isUp: isUp)
+        } else if longPressFired && restoresVolume {
+            // 长按还在继续：持续把音量拨回基准，避免音量被一路拉高。
+            restoreVolume(to: baseVolume)
         }
 
-        if holdPending && !volumeAdjusting && elapsed >= Self.longPressThreshold {
-            // 长按确认：转入音量调整模式，停止复位，音量开始真实变化。
-            volumeAdjusting = true
-            pendingTap?.cancel(); pendingTap = nil
-            onEvent?("车把长按 → 音量调整模式（松手结束）")
-        }
-
+        // 松手判定：静默两倍步进间隔后结束本次序列。
         pendingTap?.cancel()
-        let item = DispatchWorkItem { [weak self] in self?.windowEnded() }
+        let item = DispatchWorkItem { [weak self] in self?.sequenceEnded() }
         pendingTap = item
-        DispatchQueue.main.asyncAfter(deadline: .now() + (volumeAdjusting ? Self.longPressEndWindow : Self.singleTapWindow), execute: item)
+        DispatchQueue.main.asyncAfter(deadline: .now() + Self.rapidStepGap * 2, execute: item)
     }
 
-    /// 判定窗结束：按窗口内容决定切歌、保持音量还是结束音量调整。
-    private func windowEnded() {
+    /// 松手：清空本次步进序列，等待下一次按键。
+    private func sequenceEnded() {
         pendingTap = nil
-        if volumeAdjusting {
-            volumeAdjusting = false
-            windowStart = 0
-            holdPending = false
-            onEvent?("音量调整结束")
-            return
-        }
-        if holdPending {
-            // 多次步进但未到长按阈值：当作有意微调音量——保持现状，不切歌、不复位。
-            let elapsed = ProcessInfo.processInfo.systemUptime - windowStart
-            windowStart = 0
-            holdPending = false
-            onEvent?(CWL("车把多步进（{1} 步 / {2} 秒）→ 保持音量", [String(stepCount), String(format: "%.1f", elapsed)]))
-            return
-        }
-        fireSingleTap(isUp: lastStepUp)
+        rapidSteps = 0
+        longPressFired = false
+        lastStepAt = 0
     }
 
-    /// 短按确认：切歌一次，并把音量复位到按键前的值。
-    private func fireSingleTap(isUp: Bool) {
-        windowStart = 0
-        holdPending = false
+    /// 长按确认：切歌一次，并把长按期间被拉高的音量拨回。
+    private func fireLongPress(isUp: Bool) {
         let isNext = isUp != swapsDirection
-        onEvent?("车把「\(isUp ? "上" : "下")」键 → \(isNext ? CWL("下一曲") : CWL("上一曲"))")
+        onEvent?("车把长按「\(isUp ? "上" : "下")」→ \(isNext ? CWL("下一曲") : CWL("上一曲"))（已拨回音量）")
         onCommand?(isNext ? .next : .previous)
         if restoresVolume {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in self?.restoreVolume(to: self?.baseVolume ?? 0) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
+                guard let self else { return }
+                self.restoreVolume(to: self.baseVolume)
+            }
         }
     }
 
