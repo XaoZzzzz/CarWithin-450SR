@@ -25,6 +25,7 @@
 import AVFoundation
 import MediaPlayer
 import CallKit
+import UserNotifications
 
 final class HandlebarMediaBridge: NSObject {
 
@@ -49,6 +50,12 @@ final class HandlebarMediaBridge: NSObject {
 
     private var observation: NSKeyValueObservation?
     private var lastVolume: Float = AVAudioSession.sharedInstance().outputVolume
+    // 私有通知（本 App 为 sideload 自装、不上架，可用非公开 API）：能区分「手机实体音量键」
+    // 与远程（AVRCP：车把经车机 / 耳机本地键）音量变化。手机键的 reason 含 ExplicitVolumeButton。
+    private static let systemVolumeChangedNotification = Notification.Name("AVSystemController_AudioVolumeChangedNotification")
+    private static let systemVolumeReasonKey = "AVSystemController_AudioVolumeChangeReasonNotificationParameter"
+    private var volumeReasonObserver: NSObjectProtocol?
+    private var lastVolumeFromExplicitButton = (yes: false, at: TimeInterval(0))
     /// 待确认的音量复位：回调值命中期望值就当作复位本身，不当作按键。
     private var pendingRestore: (value: Float, deadline: TimeInterval)?
     private var volumeView: MPVolumeView?
@@ -119,19 +126,39 @@ final class HandlebarMediaBridge: NSObject {
                     guard let self, let new = change.newValue else { return }
                     DispatchQueue.main.async { self.volumeChanged(from: self.lastVolume, to: new) }
                 }
+                installVolumeReasonObserver()
                 let observer = CXCallObserver()
                 observer.setDelegate(self, queue: .main)
                 callObserver = observer
                 if forwardsEntKey { installEntForward() }
-                log("车把按键桥已启用（短按切歌 · 按住微调音量 · 长按 2 秒调音量）")
+                log("车把按键桥已启用（短按切歌 · 按住微调音量 · 长按 2 秒调音量；手机键与耳机键已过滤）")
             }
         }
         if restoresRoute { installRouteWatch() }
+        // 抢占提醒通知：启动时预请求权限，避免第一次抢占时才弹授权框。
+        UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
+        UNUserNotificationCenter.current().delegate = self
+    }
+
+    /// 记录最近一次音量变化的来源 reason（私有通知）。
+    private func installVolumeReasonObserver() {
+        guard volumeReasonObserver == nil else { return }
+        volumeReasonObserver = NotificationCenter.default.addObserver(
+            forName: Self.systemVolumeChangedNotification, object: nil, queue: nil
+        ) { [weak self] note in
+            let reason = (note.userInfo?[Self.systemVolumeReasonKey] as? String) ?? ""
+            DispatchQueue.main.async {
+                self?.lastVolumeFromExplicitButton = (reason.localizedCaseInsensitiveContains("ExplicitVolumeButton"),
+                                                       ProcessInfo.processInfo.systemUptime)
+            }
+        }
     }
 
     func stop() {
         observation?.invalidate()
         observation = nil
+        if let volumeReasonObserver { NotificationCenter.default.removeObserver(volumeReasonObserver) }
+        volumeReasonObserver = nil
         callObserver = nil
         incomingCall = false
         onGoingCall = false
@@ -185,6 +212,18 @@ final class HandlebarMediaBridge: NSObject {
         }
         let delta = new - old
         guard abs(delta) >= Self.stepSize / 2 else { return }
+
+        // 音量来源过滤（v0.2.8）：手机实体音量键（私有通知 reason 含 ExplicitVolumeButton）
+        // 与蓝牙耳机本地音量键（当前输出是非车机蓝牙）都不是车把按键——忽略并清理手势状态，
+        // 避免误切歌和音量复位打架。
+        let recentButton = lastVolumeFromExplicitButton.yes
+            && ProcessInfo.processInfo.systemUptime - lastVolumeFromExplicitButton.at < 1.0
+        if recentButton || isHeadphoneOutput() {
+            windowStart = 0; holdPending = false; volumeAdjusting = false
+            pendingTap?.cancel(); pendingTap = nil
+            return
+        }
+
         let isUp = delta > 0
         lastStepUp = isUp
 
@@ -347,7 +386,7 @@ final class HandlebarMediaBridge: NSObject {
             }
         case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE:
             onEvent?(CWL("车机抢占了声音通道（原输出：{1}），正在尝试自动切回", [oldPrimary?.portName ?? "?"]))
-            tryRestoreBluetooth(delay: Self.routeRestoreDelay)
+            tryRestoreBluetooth(deviceName: oldPrimary?.portName ?? "")
         default:
             // 旧输出仍为空（少数 iOS 版本不填）：用最近记录的非车机输出兜底。
             if let fallback = lastNonBikeOutput {
@@ -361,7 +400,7 @@ final class HandlebarMediaBridge: NSObject {
                     }
                 case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE:
                     onEvent?(CWL("车机抢占了声音通道（原输出：{1}），正在尝试自动切回", [fallback.portName]))
-                    tryRestoreBluetooth(delay: Self.routeRestoreDelay)
+                    tryRestoreBluetooth(deviceName: fallback.portName)
                 default:
                     break
                 }
@@ -369,28 +408,64 @@ final class HandlebarMediaBridge: NSObject {
         }
     }
 
+    /// 当前输出是否为蓝牙耳机（蓝牙输出但不是车机）。
+    private func isHeadphoneOutput() -> Bool {
+        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
+        guard let primary = outputs.first else { return false }
+        switch primary.portType {
+        case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE:
+            return bikeAudioName(in: outputs) == nil
+        default:
+            return false
+        }
+    }
+
     /// iOS 没有公开 API 可以指定某个蓝牙设备作为输出。尽力而为的招：
-    /// 短暂失活再重新激活本 App 的音频会话——iOS 重新激活时常会回到该 App
-    /// 最近一次使用的输出设备，若耳机仍处于连接状态则有概率自动切回。
-    /// 失败也无害（输出维持车机），此时仍需从控制中心手动选回。
-    private func tryRestoreBluetooth(delay: TimeInterval) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+    /// 等车机的 ENT（play）命令结束（1.5 秒）后短暂失活再重新激活本 App 的音频会话，
+    /// 失败再等 3 秒重试一次。v0.2.7 实测立即（0.4 秒）重激活无效——iOS 会选「最近活跃」
+    /// 的车机蓝牙；避开命令活跃期后有概率回到耳机。无论成败都会发出系统通知提醒选回。
+    private func tryRestoreBluetooth(deviceName: String) {
+        notifyBikeTakeover(deviceName: deviceName)
+        attemptBluetoothReactivate(retry: true)
+    }
+
+    private func attemptBluetoothReactivate(retry: Bool) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self, self.restoresRoute else { return }
             let session = AVAudioSession.sharedInstance()
             // 已经不在车机上（手动切回或抢占短暂），无需处理。
             guard self.bikeAudioName(in: session.currentRoute.outputs) != nil else { return }
+            try? session.overrideOutputAudioPort(.none)
             try? session.setActive(false, options: [.notifyOthersOnDeactivation])
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
                 try? session.setActive(true)
                 let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
                 let names = outputs.map { $0.portName }.joined(separator: "、")
                 if self.bikeAudioName(in: outputs) != nil {
-                    self.onEvent?(CWL("自动切回未成功（当前输出 {1}），请从控制中心选回耳机", [names]))
+                    self.onEvent?(CWL("自动切回未成功（当前输出 {1}）", [names]))
+                    if retry {
+                        self.onEvent?(CWL("3 秒后将再次尝试自动切回"))
+                        self.attemptBluetoothReactivate(retry: false)
+                    } else {
+                        self.onEvent?(CWL("自动切回未成功，请从控制中心选回耳机"))
+                    }
                 } else {
                     self.onEvent?(CWL("已自动切回输出：{1}", [names]))
                 }
             }
         }
+    }
+
+    // MARK: - 抢占提醒通知
+
+    /// 车机抢占耳机时发本地通知：骑行中盯仪表，横幅 + 提示音（从车机响出来）是最可靠的提醒。
+    private func notifyBikeTakeover(deviceName: String) {
+        let content = UNMutableNotificationContent()
+        content.title = CWL("声音通道被车机抢占")
+        content.body = CWL("请从控制中心把声音选回 {1}", [deviceName.isEmpty ? CWL("耳机") : deviceName])
+        content.sound = .default
+        let request = UNNotificationRequest(identifier: "bike-takeover.\(Int(Date().timeIntervalSince1970))", content: content, trigger: nil)
+        UNUserNotificationCenter.current().add(request)
     }
 
     private static func reasonName(_ reason: AVAudioSession.RouteChangeReason) -> String {
@@ -443,5 +518,13 @@ extension HandlebarMediaBridge: CXCallObserverDelegate {
             else if call.hasConnected { incomingCall = false; onGoingCall = true }
             else { incomingCall = true }
         }
+    }
+}
+
+extension HandlebarMediaBridge: UNUserNotificationCenterDelegate {
+    /// App 在前台时也显示抢占提醒横幅。
+    func userNotificationCenter(_ center: UNUserNotificationCenter,
+                                willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+        [.banner, .sound]
     }
 }
