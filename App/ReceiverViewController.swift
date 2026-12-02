@@ -368,6 +368,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private let handlebarRestoreSwitch = UISwitch()
     private let handlebarEntSwitch = UISwitch()
     private let handlebarRouteSwitch = UISwitch()
+    private let handlebarVolumeGestureSwitch = UISwitch()
     private var handlebarLastEvent = ""
     /// 车把按键事件独立留存（应用内日志只有 200 行，链路日志几秒就会把按键事件冲掉）。
     private var handlebarEventHistory: [String] = []
@@ -1644,7 +1645,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         handlebarRestoreSwitch.isOn = HandlebarMediaBridge.shared.restoresVolume
         handlebarEntSwitch.isOn = HandlebarMediaBridge.shared.forwardsEntKey
         handlebarRouteSwitch.isOn = HandlebarMediaBridge.shared.restoresRoute
-        [handlebarSwitch, handlebarDirectionSwitch, handlebarRestoreSwitch, handlebarEntSwitch, handlebarRouteSwitch].forEach {
+        handlebarVolumeGestureSwitch.isOn = HandlebarMediaBridge.shared.volumeGestureEnabled
+        [handlebarSwitch, handlebarDirectionSwitch, handlebarRestoreSwitch, handlebarEntSwitch, handlebarRouteSwitch, handlebarVolumeGestureSwitch].forEach {
             $0.addTarget(self, action: #selector(handlebarSettingsChanged), for: .valueChanged)
         }
         HandlebarMediaBridge.shared.onEvent = { [weak self] message in
@@ -1671,6 +1673,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         bridge.restoresVolume = handlebarRestoreSwitch.isOn
         bridge.forwardsEntKey = handlebarEntSwitch.isOn
         bridge.restoresRoute = handlebarRouteSwitch.isOn
+        bridge.volumeGestureEnabled = handlebarVolumeGestureSwitch.isOn
         // 运行中即时生效。路由恢复独立于车把切歌开关。
         bridge.stop()
         if running && (bridge.isEnabled || bridge.restoresRoute) { bridge.start() }
@@ -1680,8 +1683,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func handlebarPage() -> SettingsPageController {
         page(CWL("车把按键")) { [unowned self] in
             [
-                SettingsSection(footer: CWL("450SR 车把的上/下键在投屏时经车机蓝牙改变 iPhone 音量，本功能观察音量步进并区分来源：手机音量键与蓝牙耳机本地音量键会被忽略（不会误切歌），只认车把经车机蓝牙下发的步进。单次按键 0.5 秒内确认 → 切歌（CarPlay 媒体键）并复位音量；0.5 秒内连续 3 次步进视为按住 → 松手音量保持（有意微调）；按住累计 2 秒 → 音量调整模式，松手结束。注意：声音输出在蓝牙耳机上时，车把按键也会被忽略（无法与耳机键区分），此时请用耳机键操作。切歌略有延迟属正常。"), [
-                    .control(CWL("音量摇杆转换为切歌"), icon: ("music.note", .systemGreen), handlebarSwitch),
+                SettingsSection(footer: CWL("iOS 只把车把长按照发的切歌命令（AVRCP 上一曲/下一曲）交给「正在播放」的音乐 App。原车蓝牙直连时音乐 App 就是它，所以长按能切歌，耳机同时连着也不影响；启动 CarPlay 后媒体控制被会话接管，长按可能不再生效。本页默认是「诊断模式」：只记录每次音量步进、当前输出，以及按键前后 Now Playing 的曲目，不切歌、不改音量。只有打开下面的实验开关，才会用音量步进反推按键——这个信号分不清手机键、耳机键和车把键，会误判。"), [
+                    .control(CWL("启用车把按键桥"), icon: ("music.note", .systemGreen), handlebarSwitch),
+                    .control(CWL("实验：用音量推断切歌"), icon: ("exclamationmark.triangle", .systemOrange), handlebarVolumeGestureSwitch),
                     .control(CWL("上=上一曲、下=下一曲"), icon: ("arrow.up.arrow.down", .systemBlue), handlebarDirectionSwitch),
                     .control(CWL("切歌后恢复音量"), icon: ("speaker.wave.2", .systemOrange), handlebarRestoreSwitch),
                     .control(CWL("ENT 键转 CarPlay 暂停"), icon: ("hand.raised", .systemRed), handlebarEntSwitch),

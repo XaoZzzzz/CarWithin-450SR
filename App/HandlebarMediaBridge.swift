@@ -36,6 +36,13 @@ final class HandlebarMediaBridge: NSObject {
     private static let restoreKey = "handlebarRestoreVolume"
     private static let blockEntKey = "handlebarBlockEnt"
     private static let routeRestoreKey = "handlebarRouteRestore"
+    /// 实验开关：用「音量步进」反推车把按键（默认关）。
+    ///
+    /// iOS 只把车机的 AVRCP 传输键（长按切歌）交给 Now Playing App，音量步进是一个
+    /// 无法区分来源的信号（手机键 / 耳机键 / 车把键都是「音量变了 1 步」）。早期版本
+    /// 默认开启，导致手机和耳机音量键被误判成切歌。现在默认关闭，只做记录与诊断；
+    /// 只有在确认车机不发精确按键、且愿意接受误判时才手动打开。
+    private static let volumeGestureKey = "handlebarVolumeGesture"
 
     /// 单次按键判定窗：最后一步进之后静默多久才算松手（需大于车把按住时的步进间隔）。
     private static let singleTapWindow: TimeInterval = 0.5
@@ -103,6 +110,11 @@ final class HandlebarMediaBridge: NSObject {
         get { UserDefaults.standard.object(forKey: Self.routeRestoreKey) == nil ? true : UserDefaults.standard.bool(forKey: Self.routeRestoreKey) }
         set { UserDefaults.standard.set(newValue, forKey: Self.routeRestoreKey) }
     }
+    /// 实验：用音量步进反推车把按键（默认关，见 volumeGestureKey 注释）。
+    var volumeGestureEnabled: Bool {
+        get { UserDefaults.standard.bool(forKey: Self.volumeGestureKey) }
+        set { UserDefaults.standard.set(newValue, forKey: Self.volumeGestureKey) }
+    }
 
     /// 按键事件的回调（用于日志与 UI 提示）。
     var onEvent: ((String) -> Void)?
@@ -131,7 +143,7 @@ final class HandlebarMediaBridge: NSObject {
                 observer.setDelegate(self, queue: .main)
                 callObserver = observer
                 if forwardsEntKey { installEntForward() }
-                log("车把按键桥已启用（短按切歌 · 按住微调音量 · 长按 2 秒调音量；手机键与耳机键已过滤）")
+                log("车把按键桥已启用（诊断模式：只记录音量步进与 Now Playing，不介入按键判定）")
             }
         }
         if restoresRoute { installRouteWatch() }
@@ -213,9 +225,24 @@ final class HandlebarMediaBridge: NSObject {
         let delta = new - old
         guard abs(delta) >= Self.stepSize / 2 else { return }
 
-        // 音量来源过滤（v0.2.8）：手机实体音量键（私有通知 reason 含 ExplicitVolumeButton）
-        // 与蓝牙耳机本地音量键（当前输出是非车机蓝牙）都不是车把按键——忽略并清理手势状态，
-        // 避免误切歌和音量复位打架。
+        // 诊断（始终记录，不改行为）：把每一次音量变化连同「系统有没有自己切歌」写进日志。
+        // 这一步是为了回答一个关键问题——投屏状态下，车把长按发出的 AVRCP 传输键
+        // 到底有没有被 iOS 交给正在放歌的音乐 App。Now Playing 的标题变了就说明交给了。
+        let steps = max(1, Int((abs(delta) / Self.stepSize).rounded()))
+        NowPlayingProbe.shared.noteVolumeStep(
+            up: delta > 0,
+            steps: steps,
+            route: Self.outputSummary(),
+            gestureEnabled: volumeGestureEnabled,
+            onEvent: onEvent
+        )
+
+        // 默认只诊断、不干预：音量步进交给系统按原车逻辑处理（短按调音量）。
+        // 只有手动打开「实验：音量推断车把按键」才走下面的状态机。
+        guard volumeGestureEnabled else { return }
+
+        // 实验模式的来源过滤：手机实体音量键（私有通知 reason 含 ExplicitVolumeButton）
+        // 与蓝牙耳机本地音量键（当前输出是非车机蓝牙）都不是车把按键——忽略并清理手势状态。
         let recentButton = lastVolumeFromExplicitButton.yes
             && ProcessInfo.processInfo.systemUptime - lastVolumeFromExplicitButton.at < 1.0
         if recentButton || isHeadphoneOutput() {
@@ -408,6 +435,12 @@ final class HandlebarMediaBridge: NSObject {
         }
     }
 
+    /// 当前输出的一句话描述（诊断日志用）。
+    private static func outputSummary() -> String {
+        guard let primary = AVAudioSession.sharedInstance().currentRoute.outputs.first else { return "无输出" }
+        return "\(primary.portName)/\(primary.portType.rawValue)"
+    }
+
     /// 当前输出是否为蓝牙耳机（蓝牙输出但不是车机）。
     private func isHeadphoneOutput() -> Bool {
         let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
@@ -526,5 +559,55 @@ extension HandlebarMediaBridge: UNUserNotificationCenterDelegate {
     func userNotificationCenter(_ center: UNUserNotificationCenter,
                                 willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .sound]
+    }
+}
+
+// MARK: - Now Playing 诊断（只读）
+
+/// 查询系统当前 Now Playing 的标题，用来回答一个关键问题：
+/// 投屏状态下按车把长按，AVRCP 传输键到底有没有被 iOS 交给正在放歌的音乐 App？
+/// 按键前记一次标题，1.2 秒后再记一次——变了就是系统自己切了歌，没变就是被 CarPlay 吞了。
+/// 用私有 MediaRemote（本 App 为 sideload 自装、不上架）；查询失败只写一行日志，不影响任何功能。
+final class NowPlayingProbe {
+
+    static let shared = NowPlayingProbe()
+
+    private typealias GetInfoFn = @convention(c) (DispatchQueue, @escaping ([String: Any]) -> Void) -> Void
+    private let getInfo: GetInfoFn?
+
+    private init() {
+        let path = "/System/Library/PrivateFrameworks/MediaRemote.framework/MediaRemote"
+        guard let handle = dlopen(path, RTLD_NOW),
+              let symbol = dlsym(handle, "MRMediaRemoteGetNowPlayingInfo") else {
+            getInfo = nil
+            return
+        }
+        getInfo = unsafeBitCast(symbol, to: GetInfoFn.self)
+    }
+
+    private func snapshot(_ completion: @escaping (String) -> Void) {
+        guard let getInfo else { completion("MediaRemote 不可用"); return }
+        getInfo(DispatchQueue.main) { info in
+            let title = (info["kMRMediaRemoteNowPlayingInfoTitle"] as? String) ?? ""
+            let artist = (info["kMRMediaRemoteNowPlayingInfoArtist"] as? String) ?? ""
+            guard !title.isEmpty else { completion("（无）"); return }
+            completion(artist.isEmpty ? title : "\(artist) - \(title)")
+        }
+    }
+
+    func noteVolumeStep(up: Bool, steps: Int, route: String,
+                        gestureEnabled: Bool, onEvent: ((String) -> Void)?) {
+        snapshot { before in
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                self.snapshot { after in
+                    let usable = before != "（无）" && before != "MediaRemote 不可用"
+                    let changed = usable && before != after
+                    let verdict = changed ? "系统已自己切歌" : "系统未切歌"
+                    let text = "音量步进 \(up ? "＋" : "－")\(steps)｜输出 \(route)｜音量手势\(gestureEnabled ? "开" : "关")｜按键前 Now Playing：\(before)｜1.2 秒后：\(after)｜\(verdict)"
+                    onEvent?(text)
+                    Log.i("Handlebar", text)
+                }
+            }
+        }
     }
 }

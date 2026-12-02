@@ -2773,6 +2773,17 @@
         }
       }
     },
+    "iOS 只把车把长按照发的切歌命令（AVRCP 上一曲/下一曲）交给「正在播放」的音乐 App。原车蓝牙直连时音乐 App 就是它，所以长按能切歌，耳机同时连着也不影响；启动 CarPlay 后媒体控制被会话接管，长按可能不再生效。本页默认是「诊断模式」：只记录每次音量步进、当前输出，以及按键前后 Now Playing 的曲目，不切歌、不改音量。只有打开下面的实验开关，才会用音量步进反推按键——这个信号分不清手机键、耳机键和车把键，会误判。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS only delivers the handlebar's long-press track commands (AVRCP previous/next) to the app that is currently Now Playing. With a plain Bluetooth connection that app is your music app, so long-press skips tracks and a connected headset changes nothing. Once CarPlay is running, media control is taken over by the session and long-press may stop working. This page is in diagnostic mode by default: it only logs each volume step, the current output and the Now Playing title before/after the press — it never skips tracks or touches the volume. Only the experimental switch below infers keys from volume steps, and that signal cannot tell the phone keys, headset keys and handlebar keys apart."
+          }
+        }
+      }
+    },
     "iOS 已接受配件认证": {
       "extractionState": "manual",
       "localizations": {
@@ -7642,6 +7653,17 @@
         }
       }
     },
+    "启用车把按键桥": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enable handlebar bridge"
+          }
+        }
+      }
+    },
     "回到 CarWithin 后重启：{1}": {
       "extractionState": "manual",
       "localizations": {
@@ -8669,6 +8691,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "实验性功能"
+          }
+        }
+      }
+    },
+    "实验：用音量推断切歌": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Experimental: infer track skipping from volume"
           }
         }
       }
@@ -18060,6 +18093,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "Handlebar bridge enabled (short press skips · hold 2 s for volume)"
+          }
+        }
+      }
+    },
+    "车把按键桥已启用（诊断模式：只记录音量步进与 Now Playing，不介入按键判定）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handlebar bridge on (diagnostic mode: only logs volume steps and Now Playing, never acts on them)"
           }
         }
       }

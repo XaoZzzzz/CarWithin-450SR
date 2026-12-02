@@ -119,7 +119,11 @@ final class CarPlayAudio {
                 let session = AVAudioSession.sharedInstance()
                 let needsDuplexCategory = microphone != nil || Self.hasSpeakerOverride
                 var options: AVAudioSession.CategoryOptions = needsDuplexCategory ? [.defaultToSpeaker] : []
-                if BackgroundKeepAlive.holdsAudioSession { options.insert(.mixWithOthers) }
+                // 始终混音（需要麦克风的通话/语音除外）。CarPlay 伴音一旦是非混音 .playback，
+                // 本 App 就会成为系统 Now Playing，iOS 随之把车把的 AVRCP 传输键（长按切歌）
+                // 交给本 App 而不是正在放歌的音乐 App——这是"投屏后长按不切歌"的头号嫌疑。
+                // 混音后导航播报与音乐共存，由系统按 CarPlay 惯例压低音乐而不是打断。
+                if !needsDuplexCategory { options.insert(.mixWithOthers) }
                 let category: AVAudioSession.Category = needsDuplexCategory ? .playAndRecord : .playback
                 if session.category != category || session.mode != .default || session.categoryOptions != options {
                     try session.setCategory(category, mode: .default, options: options)
@@ -263,7 +267,7 @@ final class CarPlayAudio {
             guard releaseSpeakerOverride else { return }
             hasSpeakerOverride = false
             try? session.overrideOutputAudioPort(.none)
-            try? session.setCategory(.playback, mode: .default, options: keepAlive ? [.mixWithOthers] : [])
+            try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
         }
         guard !keepAlive else { return }
         try? session.setActive(false, options: .notifyOthersOnDeactivation)
