@@ -269,7 +269,8 @@ final class HandlebarMediaBridge: NSObject {
             longPressFired = false
         }
         lastStepAt = now
-        Log.i("Handlebar", "音量步进 \(isUp ? "＋" : "－")\(steps)｜累计 \(rapidSteps) 步｜间隔 \(gap.isFinite ? String(format: "%.2f", gap) + "s" : "—")")
+        let gapText = gap.isFinite && gap < 60 ? String(format: "%.2f", gap) + "s" : "—"
+        Log.i("Handlebar", "音量步进 \(isUp ? "＋" : "－")\(steps)｜累计 \(rapidSteps) 步｜间隔 \(gapText)")
 
         if rapidSteps >= Self.longPressSteps && !longPressFired {
             longPressFired = true
@@ -437,13 +438,43 @@ final class HandlebarMediaBridge: NSObject {
         }
     }
 
-    /// iOS 没有公开 API 可以指定某个蓝牙设备作为输出。尽力而为的招：
-    /// 等车机的 ENT（play）命令结束（1.5 秒）后短暂失活再重新激活本 App 的音频会话，
-    /// 失败再等 3 秒重试一次。v0.2.7 实测立即（0.4 秒）重激活无效——iOS 会选「最近活跃」
-    /// 的车机蓝牙；避开命令活跃期后有概率回到耳机。无论成败都会发出系统通知提醒选回。
+    /// iOS 没有公开 API 可以指定某个蓝牙设备作为输出，只能靠触发系统重新选择路由。
+    /// 日志证据（v0.3.1）：长按切歌后路由自己从车机回到了耳机——说明「音乐 App 重新
+    /// 走一遍播放流程」会让 iOS 把输出重新选回耳机。据此按优先级尝试：
+    ///   A. 让音乐暂停再播放（同一首歌，不换曲），重新激活时路由回到耳机；
+    ///   B. A 失败则短暂失活再激活本 App 的音频会话；
+    ///   C. 都失败则保留通知，请用户从控制中心选回。
     private func tryRestoreBluetooth(deviceName: String) {
         notifyBikeTakeover(deviceName: deviceName)
-        attemptBluetoothReactivate(retry: true)
+        attemptMediaReclaim()
+    }
+
+    private var isOnBikeOutput: Bool {
+        bikeAudioName(in: AVAudioSession.sharedInstance().currentRoute.outputs) != nil
+    }
+
+    /// 方案 A：暂停 → 播放。车机收到 ENT 的 play 后成为「最近活跃」输出；音乐暂停会
+    /// 释放车机链路，重新播放时 iOS 重新选设备，通常回到耳机。全程不换曲。
+    private func attemptMediaReclaim() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let self, self.restoresRoute, self.isOnBikeOutput else { return }
+            self.onEvent?(CWL("正在用「暂停 → 播放」把声音拉回耳机"))
+            self.onMediaKey?(.pause)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in
+                guard let self, self.restoresRoute else { return }
+                self.onMediaKey?(.play)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+                    guard let self, self.restoresRoute else { return }
+                    let names = AVAudioSession.sharedInstance().currentRoute.outputs.map { $0.portName }.joined(separator: "、")
+                    if self.isOnBikeOutput {
+                        self.onEvent?(CWL("暂停再播放未切回（当前输出 {1}），改用重激活会话", [names]))
+                        self.attemptBluetoothReactivate(retry: true)
+                    } else {
+                        self.onEvent?(CWL("已自动切回输出：{1}", [names]))
+                    }
+                }
+            }
+        }
     }
 
     private func attemptBluetoothReactivate(retry: Bool) {
@@ -461,7 +492,7 @@ final class HandlebarMediaBridge: NSObject {
                 if self.bikeAudioName(in: outputs) != nil {
                     self.onEvent?(CWL("自动切回未成功（当前输出 {1}）", [names]))
                     if retry {
-                        self.onEvent?(CWL("3 秒后将再次尝试自动切回"))
+                        self.onEvent?(CWL("稍后将再次尝试自动切回"))
                         self.attemptBluetoothReactivate(retry: false)
                     } else {
                         self.onEvent?(CWL("自动切回未成功，请从控制中心选回耳机"))

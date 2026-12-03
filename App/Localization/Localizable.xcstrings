@@ -137,17 +137,6 @@
         }
       }
     },
-    "3 秒后将再次尝试自动切回": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Will retry switching back in 3 seconds"
-          }
-        }
-      }
-    },
     "3. 常见问题": {
       "extractionState": "manual",
       "localizations": {
@@ -12123,6 +12112,17 @@
         }
       }
     },
+    "暂停再播放未切回（当前输出 {1}），改用重激活会话": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause/resume didn't switch back (now on {1}); falling back to re-activating the audio session"
+          }
+        }
+      }
+    },
     "暂无公开版本": {
       "extractionState": "manual",
       "localizations": {
@@ -13646,6 +13646,17 @@
         }
       }
     },
+    "正在用「暂停 → 播放」把声音拉回耳机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausing and resuming playback to pull the audio back to your headset"
+          }
+        }
+      }
+    },
     "正在等待 Wi-Fi 分配 IP 地址…": {
       "extractionState": "manual",
       "localizations": {
@@ -14962,6 +14973,17 @@
           "stringUnit": {
             "state": "translated",
             "value": "离开 App 时"
+          }
+        }
+      }
+    },
+    "稍后将再次尝试自动切回": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Will retry switching back in 3 seconds"
           }
         }
       }
