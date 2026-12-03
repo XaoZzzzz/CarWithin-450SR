@@ -212,13 +212,16 @@ final class HandlebarMediaBridge: NSObject {
         }
         let delta = new - old
         guard abs(delta) >= Self.stepSize / 2 else { return }
+        // 一次 KVO 回调可能只跳 1 步，也可能把连续几步合并成一次（v0.2.9 日志里长按
+        // 就出现过单次 +6）。判定必须按「步数」累加，不能按回调次数，否则合并回调
+        // 永远凑不够 3 次，长按切歌会失效。
+        let steps = max(1, Int((abs(delta) / Self.stepSize).rounded()))
 
-        // 诊断（节流 1 秒，避免长按 6 步刷 6 条）：记录音量变化 + 系统有没有自己切歌。
-        // 这一步是为了回答一个关键问题——投屏状态下，车把长按发出的 AVRCP 传输键
-        // 到底有没有被 iOS 交给正在放歌的音乐 App。Now Playing 的标题变了就说明交给了。
-        if now - lastDiagAt > 1.0 {
+        // 诊断（只对短按采样）：记录音量变化 + 系统有没有自己切歌。回答的问题是——
+        // 投屏状态下按车把，AVRCP 传输键到底有没有被 iOS 交给正在放歌的音乐 App。
+        // 长按本来就走音量重建，无需再查 Now Playing，避免长按期间反复查询。
+        if steps <= 1, now - lastDiagAt > 1.5 {
             lastDiagAt = now
-            let steps = max(1, Int((abs(delta) / Self.stepSize).rounded()))
             NowPlayingProbe.shared.noteVolumeStep(
                 up: delta > 0,
                 steps: steps,
@@ -236,6 +239,8 @@ final class HandlebarMediaBridge: NSObject {
         guard longPressSkipEnabled else { return }
 
         let isUp = delta > 0
+        // 长按必然是同一方向连续；上下交替的快速连按应在下面重置序列，不判长按。
+        let sameDirection = (lastStepUp == isUp)
         lastStepUp = isUp
 
         // 手机实体音量键（私有通知可识别）：完全忽略，且不打断正在进行的车把长按。
@@ -254,16 +259,19 @@ final class HandlebarMediaBridge: NSObject {
         }
 
         // 相邻步进间隔够短才算「按住」——快速连按（间隔通常 > 0.3 秒）不会被误判。
-        if now - lastStepAt <= Self.rapidStepGap {
-            rapidSteps += 1
+        // 注意这里累加的是「步数」而不是「回调次数」：iOS 可能把连续几步合并成一次回调。
+        let gap = lastStepAt > 0 ? now - lastStepAt : .greatestFiniteMagnitude
+        if lastStepAt > 0, gap <= Self.rapidStepGap, sameDirection {
+            rapidSteps += steps
         } else {
-            rapidSteps = 1
+            rapidSteps = steps
             baseVolume = old            // 新序列的音量基准 = 首步之前的值
             longPressFired = false
         }
         lastStepAt = now
+        Log.i("Handlebar", "音量步进 \(isUp ? "＋" : "－")\(steps)｜累计 \(rapidSteps) 步｜间隔 \(gap.isFinite ? String(format: "%.2f", gap) + "s" : "—")")
 
-        if rapidSteps == Self.longPressSteps && !longPressFired {
+        if rapidSteps >= Self.longPressSteps && !longPressFired {
             longPressFired = true
             fireLongPress(isUp: isUp)
         } else if longPressFired && restoresVolume {
@@ -289,7 +297,7 @@ final class HandlebarMediaBridge: NSObject {
     /// 长按确认：切歌一次，并把长按期间被拉高的音量拨回。
     private func fireLongPress(isUp: Bool) {
         let isNext = isUp != swapsDirection
-        onEvent?("车把长按「\(isUp ? "上" : "下")」→ \(isNext ? CWL("下一曲") : CWL("上一曲"))（已拨回音量）")
+        onEvent?("车把长按「\(isUp ? "上" : "下")」→ \(isNext ? CWL("下一曲") : CWL("上一曲"))（累计 \(rapidSteps) 步，已拨回音量）")
         onCommand?(isNext ? .next : .previous)
         if restoresVolume {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
