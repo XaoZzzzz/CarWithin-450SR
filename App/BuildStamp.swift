@@ -1,7 +1,9 @@
 import Foundation
 
-/// 构建标识：CI 构建时由 workflow 覆盖为「run 编号 + commit」，本地构建保持默认值。
-/// 用于在日志与设置页确认设备上实际安装的是哪一次构建——排查问题时先核对这里。
+/// 构建标识：CI 构建时由 workflow 覆盖为「版本号 · 构建号 · commit」，
+/// 本地构建保持下面的默认值。用于在日志与设置页确认设备上实际装的是哪一版。
 enum BuildStamp {
-    static let stamp = "dev-local"
+    static let stamp = "v0.3.3 · 本地构建"
+    static let version = "0.3.3"
+    static let build = "39"
 }

@@ -32,16 +32,23 @@ jobs:
 
       - name: Stamp build identity
         run: |
-          STAMP="run-${GITHUB_RUN_ID} @$(git rev-parse --short HEAD)"
+          APP_VERSION=$(tr -d ' \n\r' < VERSION)
+          STAMP="v${APP_VERSION} · run-${GITHUB_RUN_NUMBER} @$(git rev-parse --short HEAD)"
           cat > App/BuildStamp.swift <<EOF
           import Foundation
 
-          /// 构建标识：CI 构建时由 workflow 覆盖为「run 编号 + commit」。
+          /// 构建标识：CI 构建时由 workflow 覆盖为「版本号 + 构建号 + commit」。
           enum BuildStamp {
               static let stamp = "$STAMP"
+              static let version = "$APP_VERSION"
+              static let build = "${GITHUB_RUN_NUMBER}"
           }
           EOF
+          # 让「设置 / 关于」里显示的版本与 Release 标签一致（原先是上游遗留的 1.0.5）
+          /usr/libexec/PlistBuddy -c "Set :CFBundleShortVersionString ${APP_VERSION}" App/Info.plist
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion ${GITHUB_RUN_NUMBER}" App/Info.plist
           echo "BuildStamp: $STAMP"
+          /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" App/Info.plist
 
       - name: Generate project
         run: python3 Tools/generate_project.py
