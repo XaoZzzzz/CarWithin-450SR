@@ -5462,6 +5462,23 @@
         }
       }
     },
+    "先暂停播放，释放车机占用的链路": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause playback first to release the audio link held by the bike"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先暂停播放，释放车机占用的链路"
+          }
+        }
+      }
+    },
     "先核对两台设备的 Wi-Fi 和首页地址。能打开但没画面时，先试 HTTP，再把画面设为 H.264、720P、30 帧。": {
       "extractionState": "manual",
       "localizations": {
@@ -9426,6 +9443,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Switched back to output: {1}"
+          }
+        }
+      }
+    },
+    "已自动切回输出：{1}，继续播放": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Switched back to {1}, resuming playback"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已自动切回输出：{1}，继续播放"
           }
         }
       }
@@ -15039,6 +15073,23 @@
         }
       }
     },
+    "第 {1} 次自动切回未成功（当前输出 {2}）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reclaim attempt {1} failed (current output: {2})"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 {1} 次自动切回未成功（当前输出 {2}）"
+          }
+        }
+      }
+    },
     "等待 H.264 编码画面": {
       "extractionState": "manual",
       "localizations": {
@@ -15805,6 +15856,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto stop: dash Wi-Fi lost"
+          }
+        }
+      }
+    },
+    "自动切回失败，请从控制中心选回 {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not switch back automatically. Pick {1} in Control Center."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动切回失败，请从控制中心选回 {1}"
           }
         }
       }

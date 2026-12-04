@@ -38,6 +38,13 @@ final class HandlebarMediaBridge: NSObject {
     private static let rapidStepGap: TimeInterval = 0.32
     /// 连续多少步算长按（短按只有 1 步）。
     private static let longPressSteps = 3
+    /// 达到步数阈值后先等这么久再确认。切换输出设备时 iOS 会先改音量、后发路由通知，
+    /// 只看「收到回调那一刻」的路由会漏判，必须等通知落地再决定切不切歌。
+    private static let longPressConfirmDelay: TimeInterval = 0.5
+    /// 路由变化后这段时间内的音量回调一律视为「设备切换的整体跳变」，不是按键。
+    private static let routeJumpWindow: TimeInterval = 0.8
+    /// 抢占后最多尝试几轮把声音拉回耳机。
+    private static let reclaimRounds = 3
 
     /// 抢占后等待多久再恢复（给系统路由稳定时间；0.4 秒内声音会从车机漏出来，尽量缩短）。
     private static let routeRestoreDelay: TimeInterval = 0.4
@@ -64,6 +71,16 @@ final class HandlebarMediaBridge: NSObject {
     private var lastStepAt: TimeInterval = 0
     private var longPressFired = false
     private var pendingTap: DispatchWorkItem?
+    /// 本次序列由几次独立的音量回调组成。单次回调就 ≥3 步、且没有第二次回调时，
+    /// 它只可能是设备切换的整体跳变，不能当长按（v0.3.3 手动切输出就切歌的根因）。
+    private var sequenceEvents = 0
+    private var pendingLongPress: DispatchWorkItem?
+    /// 最近一次路由变化时刻（任何 reason）。用于识别「切设备带来的音量跳变」。
+    private var lastRouteChangeAt: TimeInterval = 0
+    /// 本 App 自己拨音量期间的静默窗口：拨回会再次触发音量回调，不能反过来当成按键。
+    private var volumeAdjustSuppressedUntil: TimeInterval = 0
+    /// 抢占恢复进行中，避免路由抖动时重复进入。
+    private var reclaiming = false
     /// 诊断节流：长按 1 秒有 6 步，没必要 6 条。
     private var lastDiagAt: TimeInterval = 0
 
@@ -162,11 +179,8 @@ final class HandlebarMediaBridge: NSObject {
         callObserver = nil
         incomingCall = false
         onGoingCall = false
-        pendingTap?.cancel()
-        pendingTap = nil
-        rapidSteps = 0
-        longPressFired = false
-        lastStepAt = 0
+        resetStepSequence()
+        reclaiming = false
         removeEntForward()
         removeRouteWatch()
         if isEnabled { log("车把按键桥已停用") }
@@ -201,6 +215,9 @@ final class HandlebarMediaBridge: NSObject {
     private func volumeChanged(from old: Float, to new: Float) {
         defer { lastVolume = new }
         let now = ProcessInfo.processInfo.systemUptime
+        // 本 App 自己拨音量（长按后复位）引发的回调：整段忽略。pendingRestore 只能命中
+        // 第一次回调，若音量被分几次改回，后面的回调会漏网并被当成新的按键。
+        if now < volumeAdjustSuppressedUntil { return }
         // 音量复位引发的回调：值命中期望值就当作复位本身，不当作按键。
         if let restore = pendingRestore {
             if now >= restore.deadline {
@@ -252,31 +269,45 @@ final class HandlebarMediaBridge: NSObject {
         if incomingCall || onGoingCall {
             pendingTap?.cancel(); pendingTap = nil
             rapidSteps = 0
+            sequenceEvents = 0
             longPressFired = false
             onCommand?(.hookSwitch)
             onEvent?("车把「\(isUp ? "上" : "下")」键 → \(incomingCall ? "接听来电" : "挂断通话")")
             return
         }
 
+        // 切换输出设备（控制中心手动选耳机/车机/扬声器）、车机抢通道、本 App override，
+        // 都会让系统音量整体跳到新设备的音量——一次回调就是 ±3~±8 步。它不是按键，
+        // 必须整段忽略：不累加、不切歌，更不能把新设备的音量「拨回」旧值。
+        if lastRouteChangeAt > 0, now - lastRouteChangeAt < Self.routeJumpWindow {
+            resetStepSequence()
+            Log.i("Handlebar", "输出切换引起音量跳变 \(isUp ? "＋" : "－")\(steps) 步，已忽略（不切歌）")
+            return
+        }
+
         // 相邻步进间隔够短才算「按住」——快速连按（间隔通常 > 0.3 秒）不会被误判。
         // 注意这里累加的是「步数」而不是「回调次数」：iOS 可能把连续几步合并成一次回调。
-        let gap = lastStepAt > 0 ? now - lastStepAt : .greatestFiniteMagnitude
+        let gap: TimeInterval = lastStepAt > 0 ? now - lastStepAt : -1
         if lastStepAt > 0, gap <= Self.rapidStepGap, sameDirection {
             rapidSteps += steps
+            sequenceEvents += 1
         } else {
             rapidSteps = steps
+            sequenceEvents = 1
             baseVolume = old            // 新序列的音量基准 = 首步之前的值
             longPressFired = false
+            pendingLongPress?.cancel()
+            pendingLongPress = nil
         }
         lastStepAt = now
-        let gapText = gap.isFinite && gap < 60 ? String(format: "%.2f", gap) + "s" : "—"
-        Log.i("Handlebar", "音量步进 \(isUp ? "＋" : "－")\(steps)｜累计 \(rapidSteps) 步｜间隔 \(gapText)")
+        // greatestFiniteMagnitude.isFinite 为 true，不能用 isFinite 判断首步。
+        let gapText = gap >= 0 ? String(format: "%.2f", gap) + "s" : "—"
+        Log.i("Handlebar", "音量步进 \(isUp ? "＋" : "－")\(steps)｜累计 \(rapidSteps) 步｜\(sequenceEvents) 次回调｜间隔 \(gapText)")
 
         if rapidSteps >= Self.longPressSteps && !longPressFired {
-            longPressFired = true
-            fireLongPress(isUp: isUp)
+            scheduleLongPressConfirm(isUp: isUp, firstSteps: steps)
         } else if longPressFired && restoresVolume {
-            // 长按还在继续：持续把音量拨回基准，避免音量被一路拉高。
+            // 长按已确认、手还按着：持续把音量拨回基准，避免音量被一路拉高。
             restoreVolume(to: baseVolume)
         }
 
@@ -287,10 +318,56 @@ final class HandlebarMediaBridge: NSObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + Self.rapidStepGap * 2, execute: item)
     }
 
+    /// 达到步数阈值后延迟确认一次：等路由通知落地，排除「切换输出设备」的假长按。
+    private func scheduleLongPressConfirm(isUp: Bool, firstSteps: Int) {
+        // 确认窗口从「第一次达到阈值」起算；后续步进只更新累计值，不推迟确认，
+        // 否则按住 1 秒会有 6 步、每步都重置计时，永远等不到确认。
+        guard pendingLongPress == nil else { return }
+        let item = DispatchWorkItem { [weak self] in
+            guard let self else { return }
+            self.pendingLongPress = nil
+            let now = ProcessInfo.processInfo.systemUptime
+
+            // 确认窗口内发生了路由变化 → 是切换设备，不是按键。
+            if self.lastRouteChangeAt > 0, now - self.lastRouteChangeAt < Self.routeJumpWindow + 0.4 {
+                self.onEvent?("识别为切换输出设备（音量跳变 \(isUp ? "＋" : "－")\(firstSteps) 步），已忽略")
+                self.resetStepSequence()
+                return
+            }
+            // 单次回调就 ≥3 步、且没有第二次回调 → 只可能是设备音量的整体跳变。
+            if self.sequenceEvents < 2, firstSteps >= 3, self.rapidSteps <= firstSteps {
+                self.onEvent?("单次音量跳变 \(isUp ? "＋" : "－")\(firstSteps) 步（无连续步进），已忽略")
+                self.resetStepSequence()
+                return
+            }
+            guard !self.longPressFired else { return }
+            self.longPressFired = true
+            self.fireLongPress(isUp: isUp)
+        }
+        pendingLongPress = item
+        // 已有多次连续回调时基本可以确定是「按住」，缩短确认延时让切歌跟手；
+        // 只有「单次大跳变」才用完整确认窗口，等路由通知落地。
+        let delay = sequenceEvents >= 2 ? 0.25 : Self.longPressConfirmDelay
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: item)
+    }
+
     /// 松手：清空本次步进序列，等待下一次按键。
     private func sequenceEnded() {
         pendingTap = nil
         rapidSteps = 0
+        sequenceEvents = 0
+        longPressFired = false
+        lastStepAt = 0
+    }
+
+    /// 整段作废（路由变化 / 识别为设备跳变时）：连待确认的长按一起取消。
+    private func resetStepSequence() {
+        pendingTap?.cancel()
+        pendingTap = nil
+        pendingLongPress?.cancel()
+        pendingLongPress = nil
+        rapidSteps = 0
+        sequenceEvents = 0
         longPressFired = false
         lastStepAt = 0
     }
@@ -369,6 +446,11 @@ final class HandlebarMediaBridge: NSObject {
         let oldOutputs = (note.userInfo?[AVAudioSessionRouteChangePreviousRouteKey] as? AVAudioSessionRouteDescription)?.outputs ?? []
         let reasonRaw = note.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt
         let reasonName = reasonRaw.flatMap { AVAudioSession.RouteChangeReason(rawValue: $0) }.map { Self.reasonName($0) } ?? "?"
+        let now = ProcessInfo.processInfo.systemUptime
+        // 任何路由变化都作废当前按键序列：切设备时音量整体跳到新设备的值，
+        // 那一次大回调绝不能当成长按（v0.3.3「手动切输出就切歌」的根因）。
+        lastRouteChangeAt = now
+        resetStepSequence()
         let currentIsBike = bikeAudioName(in: session.currentRoute.outputs) != nil
         let oldHadBike = bikeAudioName(in: oldOutputs) != nil
         let oldDesc = oldOutputs.map { $0.portName }.joined(separator: "、")
@@ -381,7 +463,6 @@ final class HandlebarMediaBridge: NSObject {
         guard currentIsBike, !oldHadBike else { return }
         onEvent?(CWL("路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）", [reasonName, oldDesc]))
         guard restoresRoute else { return }
-        let now = ProcessInfo.processInfo.systemUptime
         // 10 秒内不反复抢：如果这是用户自己的选择，不要和用户打架。
         // 注意：ENT 抢占在 iOS 上也报 newDeviceAvailable(1)，不能再按 reason 过滤。
         guard now - lastRouteRestoreAt > 10 else { return }
@@ -427,81 +508,68 @@ final class HandlebarMediaBridge: NSObject {
     }
 
     /// 当前输出是否为蓝牙耳机（蓝牙输出但不是车机）。
-    private func isHeadphoneOutput() -> Bool {
-        let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
-        guard let primary = outputs.first else { return false }
-        switch primary.portType {
-        case .bluetoothA2DP, .bluetoothHFP, .bluetoothLE:
-            return bikeAudioName(in: outputs) == nil
-        default:
-            return false
-        }
-    }
 
-    /// iOS 没有公开 API 可以指定某个蓝牙设备作为输出，只能靠触发系统重新选择路由。
-    /// 日志证据（v0.3.1）：长按切歌后路由自己从车机回到了耳机——说明「音乐 App 重新
-    /// 走一遍播放流程」会让 iOS 把输出重新选回耳机。据此按优先级尝试：
-    ///   A. 让音乐暂停再播放（同一首歌，不换曲），重新激活时路由回到耳机；
-    ///   B. A 失败则短暂失活再激活本 App 的音频会话；
-    ///   C. 都失败则保留通知，请用户从控制中心选回。
+    /// iOS 没有公开 API 可以指定某个蓝牙设备作为输出，只能靠「让系统重新选一次路由」。
+    /// v0.3.3 失败的原因很明确：pause 后 0.9 秒就 play，play 又把车机激活成当前设备，
+    /// 路由原地不动。新顺序是——pause 释放车机链路 → 反复重激活会话（不 play）→
+    /// 确认路由已回到耳机之后才 play，避免自己把车机再拉回来。
     private func tryRestoreBluetooth(deviceName: String) {
         notifyBikeTakeover(deviceName: deviceName)
-        attemptMediaReclaim()
+        guard !reclaiming else { return }
+        reclaiming = true
+        onEvent?(CWL("先暂停播放，释放车机占用的链路"))
+        onMediaKey?(.pause)
+        reclaimBluetooth(round: 1, deviceName: deviceName)
     }
 
     private var isOnBikeOutput: Bool {
         bikeAudioName(in: AVAudioSession.sharedInstance().currentRoute.outputs) != nil
     }
 
-    /// 方案 A：暂停 → 播放。车机收到 ENT 的 play 后成为「最近活跃」输出；音乐暂停会
-    /// 释放车机链路，重新播放时 iOS 重新选设备，通常回到耳机。全程不换曲。
-    private func attemptMediaReclaim() {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
-            guard let self, self.restoresRoute, self.isOnBikeOutput else { return }
-            self.onEvent?(CWL("正在用「暂停 → 播放」把声音拉回耳机"))
-            self.onMediaKey?(.pause)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) { [weak self] in
-                guard let self, self.restoresRoute else { return }
-                self.onMediaKey?(.play)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
-                    guard let self, self.restoresRoute else { return }
-                    let names = AVAudioSession.sharedInstance().currentRoute.outputs.map { $0.portName }.joined(separator: "、")
+    private func currentOutputNames() -> String {
+        AVAudioSession.sharedInstance().currentRoute.outputs.map { $0.portName }.joined(separator: "、")
+    }
+
+    /// 一轮 = 观察（0.6s）→ 重激活本 App 会话（0.3s）→ 复查（0.5s）。
+    /// 会话重激活会让 iOS 重新挑一次输出设备，通常挑回耳机；车机若仍占着就再试。
+    private func reclaimBluetooth(round: Int, deviceName: String) {
+        guard round <= Self.reclaimRounds else {
+            reclaiming = false
+            onEvent?(CWL("自动切回失败，请从控制中心选回 {1}", [deviceName.isEmpty ? CWL("耳机") : deviceName]))
+            return
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+            guard let self else { return }
+            guard self.restoresRoute else { self.reclaiming = false; return }
+            if !self.isOnBikeOutput {
+                self.finishReclaim()
+                return
+            }
+            let session = AVAudioSession.sharedInstance()
+            try? session.overrideOutputAudioPort(.none)
+            try? session.setActive(false, options: [.notifyOthersOnDeactivation])
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                guard let self else { return }
+                try? session.setActive(true)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                    guard let self else { return }
+                    guard self.restoresRoute else { self.reclaiming = false; return }
                     if self.isOnBikeOutput {
-                        self.onEvent?(CWL("暂停再播放未切回（当前输出 {1}），改用重激活会话", [names]))
-                        self.attemptBluetoothReactivate(retry: true)
+                        self.onEvent?(CWL("第 {1} 次自动切回未成功（当前输出 {2}）", ["\(round)", self.currentOutputNames()]))
+                        self.reclaimBluetooth(round: round + 1, deviceName: deviceName)
                     } else {
-                        self.onEvent?(CWL("已自动切回输出：{1}", [names]))
+                        self.finishReclaim()
                     }
                 }
             }
         }
     }
 
-    private func attemptBluetoothReactivate(retry: Bool) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            guard let self, self.restoresRoute else { return }
-            let session = AVAudioSession.sharedInstance()
-            // 已经不在车机上（手动切回或抢占短暂），无需处理。
-            guard self.bikeAudioName(in: session.currentRoute.outputs) != nil else { return }
-            try? session.overrideOutputAudioPort(.none)
-            try? session.setActive(false, options: [.notifyOthersOnDeactivation])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-                try? session.setActive(true)
-                let outputs = AVAudioSession.sharedInstance().currentRoute.outputs
-                let names = outputs.map { $0.portName }.joined(separator: "、")
-                if self.bikeAudioName(in: outputs) != nil {
-                    self.onEvent?(CWL("自动切回未成功（当前输出 {1}）", [names]))
-                    if retry {
-                        self.onEvent?(CWL("稍后将再次尝试自动切回"))
-                        self.attemptBluetoothReactivate(retry: false)
-                    } else {
-                        self.onEvent?(CWL("自动切回未成功，请从控制中心选回耳机"))
-                    }
-                } else {
-                    self.onEvent?(CWL("已自动切回输出：{1}", [names]))
-                }
-            }
-        }
+    /// 只有确认已经离开车机输出，才恢复播放（否则等于把车机重新激活）。
+    private func finishReclaim() {
+        reclaiming = false
+        onEvent?(CWL("已自动切回输出：{1}，继续播放", [currentOutputNames()]))
+        onMediaKey?(.play)
     }
 
     // MARK: - 抢占提醒通知
@@ -533,6 +601,8 @@ final class HandlebarMediaBridge: NSObject {
 
     private func restoreVolume(to target: Float) {
         pendingRestore = (value: target, deadline: ProcessInfo.processInfo.systemUptime + 1.0)
+        // 拨回本身会触发音量回调（可能是多次），一段时间内全部静默，避免自己触发自己。
+        volumeAdjustSuppressedUntil = ProcessInfo.processInfo.systemUptime + 0.6
         let view = ensureVolumeView()
         guard let slider = view.subviews.compactMap({ $0 as? UISlider }).first else { return }
         slider.value = target
