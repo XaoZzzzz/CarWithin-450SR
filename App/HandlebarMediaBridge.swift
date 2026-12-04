@@ -21,6 +21,7 @@ import AVFoundation
 import MediaPlayer
 import CallKit
 import UserNotifications
+import ObjectiveC.runtime
 
 final class HandlebarMediaBridge: NSObject {
 
@@ -510,9 +511,12 @@ final class HandlebarMediaBridge: NSObject {
     /// 当前输出是否为蓝牙耳机（蓝牙输出但不是车机）。
 
     /// iOS 没有公开 API 可以指定某个蓝牙设备作为输出，只能靠「让系统重新选一次路由」。
-    /// v0.3.3 失败的原因很明确：pause 后 0.9 秒就 play，play 又把车机激活成当前设备，
-    /// 路由原地不动。新顺序是——pause 释放车机链路 → 反复重激活会话（不 play）→
-    /// 确认路由已回到耳机之后才 play，避免自己把车机再拉回来。
+    /// v0.3.3 失败的原因：pause 后 0.9 秒就 play，play 又把车机激活成当前设备。
+    /// v0.3.4 失败的原因：只做 setActive(false/true) 重激活，系统依然认定车机是活跃设备。
+    /// 现在每轮换一种手段，逐一验证（日志会写明每轮用了什么、结果如何）：
+    ///   1. 重激活会话（最温和，不打扰播放之外的东西）；
+    ///   2. 先 override 到扬声器再撤销——强制系统重新挑一次默认输出；
+    ///   3. 私有 AVSystemController.setPickedRouteWithPassword: 直接点名耳机。
     private func tryRestoreBluetooth(deviceName: String) {
         notifyBikeTakeover(deviceName: deviceName)
         guard !reclaiming else { return }
@@ -530,38 +534,65 @@ final class HandlebarMediaBridge: NSObject {
         AVAudioSession.sharedInstance().currentRoute.outputs.map { $0.portName }.joined(separator: "、")
     }
 
-    /// 一轮 = 观察（0.6s）→ 重激活本 App 会话（0.3s）→ 复查（0.5s）。
-    /// 会话重激活会让 iOS 重新挑一次输出设备，通常挑回耳机；车机若仍占着就再试。
     private func reclaimBluetooth(round: Int, deviceName: String) {
         guard round <= Self.reclaimRounds else {
             reclaiming = false
             onEvent?(CWL("自动切回失败，请从控制中心选回 {1}", [deviceName.isEmpty ? CWL("耳机") : deviceName]))
+            // 切不回来也要把音乐恢复，别让用户停在「按了 ENT 就静音」的状态。
+            onMediaKey?(.play)
             return
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
             guard let self else { return }
             guard self.restoresRoute else { self.reclaiming = false; return }
             if !self.isOnBikeOutput {
                 self.finishReclaim()
                 return
             }
-            let session = AVAudioSession.sharedInstance()
-            try? session.overrideOutputAudioPort(.none)
-            try? session.setActive(false, options: [.notifyOthersOnDeactivation])
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+            switch round {
+            case 1:
+                self.onEvent?(CWL("第 1 轮：重激活音频会话"))
+                self.reactivateSession()
+            case 2:
+                self.onEvent?(CWL("第 2 轮：先切扬声器再撤销，让系统重选输出"))
+                self.bounceThroughSpeaker()
+            default:
+                let result = SystemRoutePicker.pick(routeName: deviceName)
+                self.onEvent?(CWL("第 3 轮：直接指定输出设备 → {1}", [result]))
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
                 guard let self else { return }
-                try? session.setActive(true)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-                    guard let self else { return }
-                    guard self.restoresRoute else { self.reclaiming = false; return }
-                    if self.isOnBikeOutput {
-                        self.onEvent?(CWL("第 {1} 次自动切回未成功（当前输出 {2}）", ["\(round)", self.currentOutputNames()]))
-                        self.reclaimBluetooth(round: round + 1, deviceName: deviceName)
-                    } else {
-                        self.finishReclaim()
-                    }
+                guard self.restoresRoute else { self.reclaiming = false; return }
+                if self.isOnBikeOutput {
+                    self.onEvent?(CWL("第 {1} 次自动切回未成功（当前输出 {2}）", ["\(round)", self.currentOutputNames()]))
+                    self.reclaimBluetooth(round: round + 1, deviceName: deviceName)
+                } else {
+                    self.finishReclaim()
                 }
             }
+        }
+    }
+
+    private func reactivateSession() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.overrideOutputAudioPort(.none)
+        try? session.setActive(false, options: [.notifyOthersOnDeactivation])
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            try? session.setActive(true)
+        }
+    }
+
+    /// override 只在 playAndRecord 下有效；先钉到扬声器再撤销，等于逼系统重算一次默认输出。
+    /// 中间的 0.35 秒声音会从手机扬声器漏出来（音量很小，可接受）。
+    private func bounceThroughSpeaker() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .mixWithOthers])
+        try? session.setActive(true)
+        try? session.overrideOutputAudioPort(.speaker)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            try? session.overrideOutputAudioPort(.none)
+            try? session.setCategory(.playback, mode: .default, options: [.mixWithOthers])
+            try? session.setActive(true)
         }
     }
 
@@ -694,5 +725,39 @@ final class NowPlayingProbe {
                 }
             }
         }
+    }
+}
+
+// MARK: - 私有路由选择（实验）
+
+/// iOS 没有公开 API 能指定音频输出设备。AVSystemController 是 AVFoundation 的私有单例，
+/// 提供 `-setPickedRouteWithPassword:withPassword:`（第一个参数就是设备名，普通蓝牙设备
+/// 密码为空）。本 App 是 sideload 自装、不上架，可以试——没有权限时只会返回 false，
+/// 不影响其它功能，日志里会写清楚是哪一步失败。
+enum SystemRoutePicker {
+
+    static func pick(routeName: String) -> String {
+        guard !routeName.isEmpty else { return "设备名为空" }
+        guard let cls = NSClassFromString("AVSystemController") else {
+            return "AVSystemController 不可用"
+        }
+        guard let meta = object_getClass(cls) else { return "取不到元类" }
+        let sharedSel = NSSelectorFromString("sharedAVSystemController")
+        guard let sharedImp = class_getMethodImplementation(meta, sharedSel) else {
+            return "sharedAVSystemController 缺失"
+        }
+        typealias SharedFn = @convention(c) (AnyObject, Selector) -> Unmanaged<AnyObject>?
+        guard let shared = unsafeBitCast(sharedImp, to: SharedFn.self)(cls as AnyObject, sharedSel)?
+            .takeUnretainedValue() as? NSObject else {
+            return "shared 实例为空"
+        }
+        let sel = NSSelectorFromString("setPickedRouteWithPassword:withPassword:")
+        guard shared.responds(to: sel) else {
+            return "系统没有暴露 setPickedRouteWithPassword"
+        }
+        guard let imp = shared.method(for: sel) else { return "方法地址为空" }
+        typealias PickFn = @convention(c) (AnyObject, Selector, AnyObject, AnyObject) -> Bool
+        let ok = unsafeBitCast(imp, to: PickFn.self)(shared, sel, routeName as NSString, "" as NSString)
+        return ok ? "成功点名「\(routeName)」" : "被系统拒绝（缺少私有权限）"
     }
 }

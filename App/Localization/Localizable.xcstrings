@@ -15073,6 +15073,57 @@
         }
       }
     },
+    "第 1 轮：重激活音频会话": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round 1: re-activating the audio session"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 1 轮：重激活音频会话"
+          }
+        }
+      }
+    },
+    "第 2 轮：先切扬声器再撤销，让系统重选输出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round 2: bounce through the speaker so the system re-picks the output"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 2 轮：先切扬声器再撤销，让系统重选输出"
+          }
+        }
+      }
+    },
+    "第 3 轮：直接指定输出设备 → {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round 3: naming the output device directly → {1}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 3 轮：直接指定输出设备 → {1}"
+          }
+        }
+      }
+    },
     "第 {1} 次自动切回未成功（当前输出 {2}）": {
       "extractionState": "manual",
       "localizations": {
