@@ -10550,6 +10550,23 @@
         }
       }
     },
+    "换回立体声后又被车机抢走，退回免提通道": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bike took the route back after returning to stereo; falling back to hands-free"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "换回立体声后又被车机抢走，退回免提通道"
+          }
+        }
+      }
+    },
     "接受 TCP": {
       "extractionState": "manual",
       "localizations": {
@@ -15107,19 +15124,70 @@
         }
       }
     },
-    "第 3 轮：直接指定输出设备 → {1}": {
+    "第 3 轮：切免提模式失败（{1}）": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Round 3: naming the output device directly → {1}"
+            "value": "Round 3: could not switch to hands-free mode ({1})"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第 3 轮：直接指定输出设备 → {1}"
+            "value": "第 3 轮：切免提模式失败（{1}）"
+          }
+        }
+      }
+    },
+    "第 3 轮：没有匹配的免提端口（可选：{1}）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round 3: no matching hands-free port (available: {1})"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 3 轮：没有匹配的免提端口（可选：{1}）"
+          }
+        }
+      }
+    },
+    "第 3 轮：用免提（HFP）把输出钉到耳机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round 3: pin the output to the headset over hands-free (HFP)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 3 轮：用免提（HFP）把输出钉到耳机"
+          }
+        }
+      }
+    },
+    "第 3 轮：输入钉到「{1}」，输出随行走免提": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Round 3: input pinned to \"{1}\", so the output follows it over hands-free"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第 3 轮：输入钉到「{1}」，输出随行走免提"
           }
         }
       }

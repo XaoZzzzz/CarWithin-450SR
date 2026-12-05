@@ -21,7 +21,6 @@ import AVFoundation
 import MediaPlayer
 import CallKit
 import UserNotifications
-import ObjectiveC.runtime
 
 final class HandlebarMediaBridge: NSObject {
 
@@ -549,6 +548,7 @@ final class HandlebarMediaBridge: NSObject {
                 self.finishReclaim()
                 return
             }
+            var wait: TimeInterval = 0.7
             switch round {
             case 1:
                 self.onEvent?(CWL("第 1 轮：重激活音频会话"))
@@ -556,11 +556,13 @@ final class HandlebarMediaBridge: NSObject {
             case 2:
                 self.onEvent?(CWL("第 2 轮：先切扬声器再撤销，让系统重选输出"))
                 self.bounceThroughSpeaker()
+                wait = 0.9
             default:
-                let result = SystemRoutePicker.pick(routeName: deviceName)
-                self.onEvent?(CWL("第 3 轮：直接指定输出设备 → {1}", [result]))
+                self.onEvent?(CWL("第 3 轮：用免提（HFP）把输出钉到耳机"))
+                self.forceThroughHFP(deviceName: deviceName)
+                wait = 1.5
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) { [weak self] in
+            DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
                 guard let self else { return }
                 guard self.restoresRoute else { self.reclaiming = false; return }
                 if self.isOnBikeOutput {
@@ -596,11 +598,54 @@ final class HandlebarMediaBridge: NSObject {
         }
     }
 
+    /// 第 3 轮：用免提通道把输出钉到耳机。
+    /// iOS 的路由规则里，同一台设备同时支持 HFP 与 A2DP 时 HFP 端口优先级更高；
+    /// playAndRecord 下输出跟随输入，所以 setPreferredInput 指到耳机的免提端口，
+    /// 输出也会落到耳机。代价是会短暂切到免提音质，成功后再想办法换回立体声。
+    private func forceThroughHFP(deviceName: String) {
+        let session = AVAudioSession.sharedInstance()
+        do {
+            try session.setCategory(.playAndRecord, mode: .default, options: [.allowBluetooth, .mixWithOthers])
+            try session.setActive(true)
+        } catch {
+            onEvent?(CWL("第 3 轮：切免提模式失败（{1}）", [error.localizedDescription]))
+            return
+        }
+        let inputs = session.availableInputs ?? []
+        let match = inputs.first {
+            ($0.portType == .bluetoothHFP || $0.portType == .bluetoothLE)
+                && (deviceName.isEmpty || $0.portName.localizedCaseInsensitiveContains(deviceName))
+        }
+        if let match {
+            try? session.setPreferredInput(match)
+            onEvent?(CWL("第 3 轮：输入钉到「{1}」，输出随行走免提", [match.portName]))
+        } else {
+            let names = inputs.map { $0.portName }.joined(separator: "、")
+            onEvent?(CWL("第 3 轮：没有匹配的免提端口（可选：{1}）", [names.isEmpty ? "无" : names]))
+        }
+    }
+
     /// 只有确认已经离开车机输出，才恢复播放（否则等于把车机重新激活）。
     private func finishReclaim() {
         reclaiming = false
         onEvent?(CWL("已自动切回输出：{1}，继续播放", [currentOutputNames()]))
         onMediaKey?(.play)
+        // 第 3 轮是借免提抢回来的：先让路由稳住，再换回立体声；
+        // 一换回去就被车机抢走，就退回免提（音质差，但声音还在耳机里）。
+        guard AVAudioSession.sharedInstance().category == .playAndRecord else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { [weak self] in
+            guard let self else { return }
+            let session = AVAudioSession.sharedInstance()
+            try? session.setCategory(.playback, mode: .default, options: [.allowBluetoothA2DP, .mixWithOthers])
+            try? session.setPreferredInput(nil)
+            try? session.setActive(true)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
+                guard self.isOnBikeOutput else { return }
+                self.onEvent?(CWL("换回立体声后又被车机抢走，退回免提通道"))
+                try? session.setCategory(.playAndRecord, mode: .default, options: [.allowBluetooth, .mixWithOthers])
+                try? session.setActive(true)
+            }
+        }
     }
 
     // MARK: - 抢占提醒通知
@@ -725,39 +770,5 @@ final class NowPlayingProbe {
                 }
             }
         }
-    }
-}
-
-// MARK: - 私有路由选择（实验）
-
-/// iOS 没有公开 API 能指定音频输出设备。AVSystemController 是 AVFoundation 的私有单例，
-/// 提供 `-setPickedRouteWithPassword:withPassword:`（第一个参数就是设备名，普通蓝牙设备
-/// 密码为空）。本 App 是 sideload 自装、不上架，可以试——没有权限时只会返回 false，
-/// 不影响其它功能，日志里会写清楚是哪一步失败。
-enum SystemRoutePicker {
-
-    static func pick(routeName: String) -> String {
-        guard !routeName.isEmpty else { return "设备名为空" }
-        guard let cls = NSClassFromString("AVSystemController") else {
-            return "AVSystemController 不可用"
-        }
-        guard let meta = object_getClass(cls) else { return "取不到元类" }
-        let sharedSel = NSSelectorFromString("sharedAVSystemController")
-        guard let sharedImp = class_getMethodImplementation(meta, sharedSel) else {
-            return "sharedAVSystemController 缺失"
-        }
-        typealias SharedFn = @convention(c) (AnyObject, Selector) -> Unmanaged<AnyObject>?
-        guard let shared = unsafeBitCast(sharedImp, to: SharedFn.self)(cls as AnyObject, sharedSel)?
-            .takeUnretainedValue() as? NSObject else {
-            return "shared 实例为空"
-        }
-        let sel = NSSelectorFromString("setPickedRouteWithPassword:withPassword:")
-        guard shared.responds(to: sel) else {
-            return "系统没有暴露 setPickedRouteWithPassword"
-        }
-        guard let imp = shared.method(for: sel) else { return "方法地址为空" }
-        typealias PickFn = @convention(c) (AnyObject, Selector, AnyObject, AnyObject) -> Bool
-        let ok = unsafeBitCast(imp, to: PickFn.self)(shared, sel, routeName as NSString, "" as NSString)
-        return ok ? "成功点名「\(routeName)」" : "被系统拒绝（缺少私有权限）"
     }
 }
