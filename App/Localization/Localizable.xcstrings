@@ -1568,6 +1568,23 @@
         }
       }
     },
+    "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不暂停、不播放：你按 ENT 暂停就保持暂停，音乐本来暂停时也不会凭空闪一下。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The system hands the ENT play/pause command to whichever app is playing, and iOS switches the audio route to the bike's Bluetooth when it sees a play command — that is system behaviour the command layer cannot block. With auto-restore on: a stolen speaker route is restored in about 0.4 s; a stolen Bluetooth headset route is pinned back over hands-free (about 0.5 s — the headset may briefly show a call prompt, which is inherent to the HFP link). Playback is never paused or resumed: if you press ENT to pause, it stays paused. Nothing is touched while the music is already paused. Repeated reclaims are throttled to once every 4 s so your manual switching is not fought."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不暂停、不播放：你按 ENT 暂停就保持暂停，音乐本来暂停时也不会凭空闪一下。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。"
+          }
+        }
+      }
+    },
     "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器；蓝牙耳机被切走时 iOS 无法自动选回指定蓝牙设备（系统限制），请从控制中心选回。10 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。": {
       "extractionState": "manual",
       "localizations": {
@@ -4471,6 +4488,23 @@
         }
       }
     },
+    "仍在暂停：不抢输出，开始播放后再切回（当前输出 {1}）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Still paused: not touching the route; will switch back once playback starts (current output: {1})"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仍在暂停：不抢输出，开始播放后再切回（当前输出 {1}）"
+          }
+        }
+      }
+    },
     "从 HTTP 接收页开始": {
       "extractionState": "manual",
       "localizations": {
@@ -5462,23 +5496,6 @@
         }
       }
     },
-    "先暂停播放，释放车机占用的链路": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause playback first to release the audio link held by the bike"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先暂停播放，释放车机占用的链路"
-          }
-        }
-      }
-    },
     "先核对两台设备的 Wi-Fi 和首页地址。能打开但没画面时，先试 HTTP，再把画面设为 H.264、720P、30 帧。": {
       "extractionState": "manual",
       "localizations": {
@@ -5492,6 +5509,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "先核对两台设备的 Wi-Fi 和首页地址。能打开但没画面时，先试 HTTP，再把画面设为 H.264、720P、30 帧。"
+          }
+        }
+      }
+    },
+    "免提模式切换失败（{1}）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not switch to hands-free mode ({1})"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "免提模式切换失败（{1}）"
           }
         }
       }
@@ -9334,6 +9368,23 @@
         }
       }
     },
+    "已把输出切回 {1}（未改动播放状态）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output switched back to {1} (playback untouched)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已把输出切回 {1}（未改动播放状态）"
+          }
+        }
+      }
+    },
     "已折叠": {
       "extractionState": "manual",
       "localizations": {
@@ -9443,23 +9494,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Switched back to output: {1}"
-          }
-        }
-      }
-    },
-    "已自动切回输出：{1}，继续播放": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switched back to {1}, resuming playback"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已自动切回输出：{1}，继续播放"
           }
         }
       }
@@ -10550,19 +10584,36 @@
         }
       }
     },
-    "换回立体声后又被车机抢走，退回免提通道": {
+    "换回立体声后仍被车机占着（当前输出 {1}），请从控制中心选回": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "The bike took the route back after returning to stereo; falling back to hands-free"
+            "value": "The bike still holds the route after returning to stereo (current output: {1}). Pick the headset in Control Center."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "换回立体声后又被车机抢走，退回免提通道"
+            "value": "换回立体声后仍被车机占着（当前输出 {1}），请从控制中心选回"
+          }
+        }
+      }
+    },
+    "换回立体声后又被车机抢走，再钉一次免提": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The bike grabbed it again after returning to stereo; pinning over hands-free once more"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "换回立体声后又被车机抢走，再钉一次免提"
           }
         }
       }
@@ -13408,6 +13459,23 @@
         }
       }
     },
+    "检测到开始播放，立即把输出抢回耳机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback started — reclaiming the output to the headset now"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到开始播放，立即把输出抢回耳机"
+          }
+        }
+      }
+    },
     "检测到静音播放已停止": {
       "extractionState": "manual",
       "localizations": {
@@ -14082,6 +14150,23 @@
         }
       }
     },
+    "没有匹配的免提端口（可选：{1}）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No matching hands-free port (available: {1})"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "没有匹配的免提端口（可选：{1}）"
+          }
+        }
+      }
+    },
     "没有画面时": {
       "extractionState": "manual",
       "localizations": {
@@ -14520,6 +14605,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "状态"
+          }
+        }
+      }
+    },
+    "现在是暂停状态，先不动输出（免提会触发通话提示），开始播放后再抢回": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paused right now, so the output is left alone (hands-free would flash a call prompt); the route is reclaimed once playback starts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "现在是暂停状态，先不动输出（免提会触发通话提示），开始播放后再抢回"
           }
         }
       }
@@ -15090,104 +15192,36 @@
         }
       }
     },
-    "第 1 轮：重激活音频会话": {
+    "第 1 轮：用免提把输出钉回耳机（不动播放）": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Round 1: re-activating the audio session"
+            "value": "Round 1: pinning the output to the headset over hands-free (playback untouched)"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第 1 轮：重激活音频会话"
+            "value": "第 1 轮：用免提把输出钉回耳机（不动播放）"
           }
         }
       }
     },
-    "第 2 轮：先切扬声器再撤销，让系统重选输出": {
+    "第 2 轮：免提再钉一次": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Round 2: bounce through the speaker so the system re-picks the output"
+            "value": "Round 2: pinning over hands-free once more"
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "第 2 轮：先切扬声器再撤销，让系统重选输出"
-          }
-        }
-      }
-    },
-    "第 3 轮：切免提模式失败（{1}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Round 3: could not switch to hands-free mode ({1})"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 3 轮：切免提模式失败（{1}）"
-          }
-        }
-      }
-    },
-    "第 3 轮：没有匹配的免提端口（可选：{1}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Round 3: no matching hands-free port (available: {1})"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 3 轮：没有匹配的免提端口（可选：{1}）"
-          }
-        }
-      }
-    },
-    "第 3 轮：用免提（HFP）把输出钉到耳机": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Round 3: pin the output to the headset over hands-free (HFP)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 3 轮：用免提（HFP）把输出钉到耳机"
-          }
-        }
-      }
-    },
-    "第 3 轮：输入钉到「{1}」，输出随行走免提": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Round 3: input pinned to \"{1}\", so the output follows it over hands-free"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 3 轮：输入钉到「{1}」，输出随行走免提"
+            "value": "第 2 轮：免提再钉一次"
           }
         }
       }
@@ -15975,6 +16009,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto stop: dash Wi-Fi lost"
+          }
+        }
+      }
+    },
+    "自动切回失败（当前输出 {1}），请从控制中心选回 {2}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Could not switch back (current output: {1}). Pick {2} in Control Center."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动切回失败（当前输出 {1}），请从控制中心选回 {2}"
           }
         }
       }
@@ -18854,6 +18905,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "较小"
+          }
+        }
+      }
+    },
+    "输入钉到「{1}」，输出随行走免提": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Input pinned to \"{1}\", so the output follows it over hands-free"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入钉到「{1}」，输出随行走免提"
+          }
+        }
+      }
+    },
+    "输出已自行离开车机：{1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The output left the bike on its own: {1}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出已自行离开车机：{1}"
           }
         }
       }
