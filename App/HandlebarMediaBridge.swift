@@ -544,8 +544,10 @@ final class HandlebarMediaBridge: NSObject {
     }
 
     /// 暂停期间只观察不动手：等音乐真开始播了再抢，既不打断播放，也不会凭空闪一下通话。
+    /// 前 12 秒查得勤一些（0.6 秒一次），之后放慢，避免长时间空转。
     private func watchForPlaybackStart(attempts: Int) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+        let interval: TimeInterval = attempts < 20 ? 0.6 : 1.5
+        DispatchQueue.main.asyncAfter(deadline: .now() + interval) { [weak self] in
             guard let self, self.reclaiming else { return }
             guard self.restoresRoute else { self.reclaiming = false; return }
             guard self.isOnBikeOutput else {
