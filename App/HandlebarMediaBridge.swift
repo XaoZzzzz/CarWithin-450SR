@@ -86,6 +86,13 @@ final class HandlebarMediaBridge: NSObject {
     private var reclaimTarget = ""
     /// 换回立体声后被车机再抢一次时，最多补钉一次免提，避免来回打。
     private var rebounceAttempts = 0
+    /// 本次抢回过程中确认过「音乐是暂停的」——说明用户的意图是暂停，
+    /// 抢回结束后若音乐自己响起来，要按原状态停回去。
+    private var observedPaused = false
+    /// 抢回流程开始的时刻，用来判断期间用户有没有再按车把键。
+    private var reclaimStartedAt: TimeInterval = 0
+    /// 最近一次真实的车把/耳机按键活动（不含「切设备引起的音量跳变」）。
+    private var lastKeyActivityAt: TimeInterval = 0
     /// 诊断节流：长按 1 秒有 6 步，没必要 6 条。
     private var lastDiagAt: TimeInterval = 0
 
@@ -289,6 +296,9 @@ final class HandlebarMediaBridge: NSObject {
             Log.i("Handlebar", "输出切换引起音量跳变 \(isUp ? "＋" : "－")\(steps) 步，已忽略（不切歌）")
             return
         }
+
+        // 真实按键活动（用来判断「抢回后音乐自己响了」是不是用户按的）。
+        lastKeyActivityAt = now
 
         // 相邻步进间隔够短才算「按住」——快速连按（间隔通常 > 0.3 秒）不会被误判。
         // 注意这里累加的是「步数」而不是「回调次数」：iOS 可能把连续几步合并成一次回调。
@@ -530,11 +540,21 @@ final class HandlebarMediaBridge: NSObject {
         reclaiming = true
         reclaimTarget = deviceName.isEmpty ? (lastNonBikeOutput?.portName ?? "") : deviceName
         rebounceAttempts = 0
-        if isAudioPlaying {
-            beginReclaim()
-        } else {
-            onEvent?(CWL("现在是暂停状态，先不动输出（免提会触发通话提示），开始播放后再抢回"))
-            watchForPlaybackStart(attempts: 0)
+        reclaimStartedAt = ProcessInfo.processInfo.systemUptime
+        observedPaused = !isAudioPlaying
+        // 不要立刻下判断：按 ENT 暂停到音量/播放状态更新有一小段延迟，此刻读到的很
+        // 可能还是「正在播放」。等 0.4 秒再判一次，能避开「你按了暂停，我却当成在
+        // 播放去抢回，设备重连后又自动播放」这个坑（v0.3.7 实测 21:42:31 就是这样）。
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            guard let self, self.reclaiming else { return }
+            guard self.restoresRoute else { self.reclaiming = false; return }
+            if !self.isAudioPlaying { self.observedPaused = true }
+            if self.observedPaused {
+                self.onEvent?(CWL("现在是暂停状态，先不动输出（免提会触发通话提示），开始播放后再抢回"))
+                self.watchForPlaybackStart(attempts: 0)
+            } else {
+                self.beginReclaim()
+            }
         }
     }
 
@@ -568,6 +588,10 @@ final class HandlebarMediaBridge: NSObject {
     }
 
     private func beginReclaim() {
+        // 从这一刻起重新计算：后面的轮次里只要观察到「暂停」，就说明用户本意是暂停，
+        // 抢回结束后要把被设备自动恢复的播放停回去。
+        observedPaused = false
+        reclaimStartedAt = ProcessInfo.processInfo.systemUptime
         reclaimBluetooth(round: 1)
     }
 
@@ -612,6 +636,7 @@ final class HandlebarMediaBridge: NSObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
                 guard let self, self.reclaiming else { return }
                 guard self.restoresRoute else { self.reclaiming = false; return }
+                if !self.isAudioPlaying { self.observedPaused = true }
                 if self.isOnBikeOutput {
                     self.onEvent?(CWL("第 {1} 次自动切回未成功（当前输出 {2}）", ["\(round)", self.currentOutputNames()]))
                     self.reclaimBluetooth(round: round + 1)
@@ -664,16 +689,26 @@ final class HandlebarMediaBridge: NSObject {
         reclaiming = false
         onEvent?(CWL("已把输出切回 {1}（未改动播放状态）", [currentOutputNames()]))
         let session = AVAudioSession.sharedInstance()
-        guard session.category == .playAndRecord else { return }
-        try? session.setPreferredInput(nil)
-        try? session.setCategory(.playback, mode: .default, options: [.allowBluetoothA2DP, .mixWithOthers])
-        try? session.setActive(true)
+        if session.category == .playAndRecord {
+            try? session.setPreferredInput(nil)
+            try? session.setCategory(.playback, mode: .default, options: [.allowBluetoothA2DP, .mixWithOthers])
+            try? session.setActive(true)
+        }
+        // 设备重连后自己发 play 的时刻不确定（车机通常 0.5~1 秒后），查几次。
+        schedulePauseRestoreChecks()
         // 换回立体声那一瞬车机常会再抢一次（日志里 22:44:30 就是），耳机通常 1 秒后
         // 自己回来。这里只补一次：1.5 秒后仍在车机上才再钉一次免提，不无限循环。
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            guard let self, self.restoresRoute, !self.reclaiming, self.isOnBikeOutput else { return }
+            guard let self else { return }
+            self.reportPlaybackState(tag: CWL("抢回后 1.5 秒"))
+            guard self.restoresRoute, !self.reclaiming else { return }
+            guard self.isOnBikeOutput else {
+                self.restoreUserPauseIfNeeded()
+                return
+            }
             guard self.rebounceAttempts < 1 else {
                 self.onEvent?(CWL("换回立体声后仍被车机占着（当前输出 {1}），请从控制中心选回", [self.currentOutputNames()]))
+                self.restoreUserPauseIfNeeded()
                 return
             }
             self.rebounceAttempts += 1
@@ -681,6 +716,36 @@ final class HandlebarMediaBridge: NSObject {
             self.reclaiming = true
             self.reclaimBluetooth(round: 2)
         }
+    }
+
+    /// 设备链路重建（车机/耳机从 A2DP 掉下来又连上）后，它们自己会发一条 play
+    /// ——「连上就自动播放」是车机和多数蓝牙耳机的固有行为，iOS 拦不住。
+    /// 所以：本次抢回过程中确认过音乐是暂停的，结束后却发现它自己响了，就按用户
+    /// 原来的状态停回去。期间用户按过车把键（会留下音量步进）就不插手。
+    private func restoreUserPauseIfNeeded() {
+        guard observedPaused, isAudioPlaying else { return }
+        guard lastKeyActivityAt <= reclaimStartedAt else {
+            onEvent?(CWL("抢回后检测到车把按键，播放状态交回给你"))
+            return
+        }
+        onEvent?(CWL("链路重建后设备自己开始播放了，已按你的暂停状态再暂停一次"))
+        onMediaKey?(.pause)
+    }
+
+    /// 车机/耳机发 play 的时刻不确定（通常链路重建后 0.5~1.5 秒），隔几次各查一遍。
+    /// 只查三次，避免和「用户就是按了播放」打架。
+    private func schedulePauseRestoreChecks() {
+        for delay in [0.8, 1.8, 3.0] as [TimeInterval] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                self?.restoreUserPauseIfNeeded()
+            }
+        }
+    }
+
+    /// 诊断：把抢回结束时的播放状态写进日志，便于判断「音乐自己响」发生在哪一步。
+    private func reportPlaybackState(tag: String) {
+        onEvent?(CWL("{1}：{2}｜输出 {3}",
+                     [tag, isAudioPlaying ? CWL("播放中") : CWL("已暂停"), currentOutputNames()]))
     }
 
     // MARK: - 抢占提醒通知
