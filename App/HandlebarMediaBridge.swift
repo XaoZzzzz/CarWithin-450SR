@@ -86,9 +86,16 @@ final class HandlebarMediaBridge: NSObject {
     private var reclaimTarget = ""
     /// 换回立体声后被车机再抢一次时，最多补钉一次免提，避免来回打。
     private var rebounceAttempts = 0
-    /// 本次抢回过程中确认过「音乐是暂停的」——说明用户的意图是暂停，
-    /// 抢回结束后若音乐自己响起来，要按原状态停回去。
-    private var observedPaused = false
+    /// 本次抢回结束后用户期望的状态：true = 暂停，false = 播放。
+    /// 由「按 ENT 之前的稳定播放状态」决定，不能由抢回过程中的瞬时读数改判。
+    private var reclaimWantsPaused = false
+    /// 路由稳定期间持续采样的播放状态（0.25 秒一次）。用户按 ENT 是「切换」播放
+    /// 状态，按下前的稳定值就是他的意图（在放 → 要暂停；暂停 → 要播放）。
+    private var stablePlaying = false
+    private var stablePlayingAt: TimeInterval = 0
+    private var stableSampleTimer: Timer?
+    /// 上一次抢回结束的时刻：之后 1.5 秒不刷新稳定采样，避开切换抖动。
+    private var lastReclaimEndAt: TimeInterval = 0
     /// 抢回流程开始的时刻，用来判断期间用户有没有再按车把键。
     private var reclaimStartedAt: TimeInterval = 0
     /// 最近一次真实的车把/耳机按键活动（不含「切设备引起的音量跳变」）。
@@ -164,9 +171,35 @@ final class HandlebarMediaBridge: NSObject {
             }
         }
         if restoresRoute { installRouteWatch() }
+        startStableSampler()
         // 抢占提醒通知：启动时预请求权限，避免第一次抢占时才弹授权框。
         UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { _, _ in }
         UNUserNotificationCenter.current().delegate = self
+    }
+
+    /// 持续采样「路由稳定时音乐是否在播放」。只在类别为 playback、输出不是车机、
+    /// 且距上次路由变化/抢回结束足够久时写入，避开 HFP 切换期间的瞬时误读。
+    private func startStableSampler() {
+        guard stableSampleTimer == nil else { return }
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in self?.sampleStableState() }
+        RunLoop.main.add(timer, forMode: .common)
+        stableSampleTimer = timer
+    }
+
+    private func stopStableSampler() {
+        stableSampleTimer?.invalidate()
+        stableSampleTimer = nil
+    }
+
+    private func sampleStableState() {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard !reclaiming else { return }
+        guard now - lastRouteChangeAt > 0.7, now - lastReclaimEndAt > 1.8 else { return }
+        let session = AVAudioSession.sharedInstance()
+        guard session.category == .playback else { return }
+        guard bikeAudioName(in: session.currentRoute.outputs) == nil else { return }
+        stablePlaying = isAudioPlaying
+        stablePlayingAt = now
     }
 
     /// 记录最近一次音量变化的来源 reason（私有通知）。
@@ -193,6 +226,7 @@ final class HandlebarMediaBridge: NSObject {
         onGoingCall = false
         resetStepSequence()
         reclaiming = false
+        stopStableSampler()
         removeEntForward()
         removeRouteWatch()
         if isEnabled { log("车把按键桥已停用") }
@@ -529,33 +563,33 @@ final class HandlebarMediaBridge: NSObject {
     ///   3. 免提（HFP）点名耳机——**有效**：把耳机的 A2DP 降级成 HFP 再放回来，
     ///      耳机就成了「刚出现」的设备，系统把输出给它。
     ///
-    /// HFP 会打开 SCO 链路，耳机/手机会出现「通话」提示，所以：
-    ///   * 只在免提上停 ~0.5 秒，随即换回 A2DP；
-    ///   * 音乐处于暂停状态时干脆不折腾（见 watchForPlaybackStart）。
+    /// HFP 会打开 SCO 链路，耳机/手机会出现「通话」提示，所以只在免提上停 ~0.5 秒，
+    /// 随即换回 A2DP。
     ///
-    /// 另一条必须守住的原则：**绝不改动播放状态**。v0.3.6 走的是「pause → 抢回 → play」，
-    /// 用户按 ENT 想暂停时，1~2 秒后音乐被自己的恢复逻辑又播了起来。
+    /// 另一条必须守住的原则：**不擅自改动播放状态**。v0.3.6 走的是「pause → 抢回 → play」，
+    /// 用户按 ENT 想暂停时，1~2 秒后音乐被自己的恢复逻辑又播了起来。现在的做法是：
+    /// 只按「用户按 ENT 之前的稳定播放状态」推断他想要的结果（原来在放 → 保持暂停；
+    /// 原来暂停 → 保持播放），抢回过程本身不 pause/play。
     private func tryRestoreBluetooth(deviceName: String) {
         guard !reclaiming else { return }
         reclaiming = true
         reclaimTarget = deviceName.isEmpty ? (lastNonBikeOutput?.portName ?? "") : deviceName
         rebounceAttempts = 0
         reclaimStartedAt = ProcessInfo.processInfo.systemUptime
-        observedPaused = !isAudioPlaying
-        // 不要立刻下判断：按 ENT 暂停到音量/播放状态更新有一小段延迟，此刻读到的很
-        // 可能还是「正在播放」。等 0.4 秒再判一次，能避开「你按了暂停，我却当成在
-        // 播放去抢回，设备重连后又自动播放」这个坑（v0.3.7 实测 21:42:31 就是这样）。
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
-            guard let self, self.reclaiming else { return }
-            guard self.restoresRoute else { self.reclaiming = false; return }
-            if !self.isAudioPlaying { self.observedPaused = true }
-            if self.observedPaused {
-                self.onEvent?(CWL("现在是暂停状态，先不动输出（免提会触发通话提示），开始播放后再抢回"))
-                self.watchForPlaybackStart(attempts: 0)
-            } else {
-                self.beginReclaim()
-            }
+        // 用户按 ENT 是在「切换」播放状态：按下前的稳定状态就是他的期望的反面。
+        // 不能用抢回过程中的瞬时读数判断——HFP 切换期间 isOtherAudioPlaying 会短暂
+        // 变 false，v0.3.8 因此把「按 ENT 播放」误判成「按 ENT 暂停」，抢回后又把
+        // 刚到手的播放暂停了（表现为第二次按 ENT 毫无反应、只是重复暂停）。
+        let now = reclaimStartedAt
+        if stablePlayingAt > 0, now - stablePlayingAt < 1.0 {
+            reclaimWantsPaused = stablePlaying
+            onEvent?(CWL("按 ENT 前{1} → 抢回后期望{2}",
+                         [stablePlaying ? CWL("播放中") : CWL("已暂停"), stablePlaying ? CWL("暂停") : CWL("播放")]))
+        } else {
+            // 刚抢回过、采样还没恢复（1 秒内连按）：退回到当前读数判断。
+            reclaimWantsPaused = !isAudioPlaying
         }
+        beginReclaim()
     }
 
     /// 别的 App 是不是正在放声音（这里就是我们关心的那份音乐）。
@@ -563,34 +597,7 @@ final class HandlebarMediaBridge: NSObject {
         AVAudioSession.sharedInstance().isOtherAudioPlaying
     }
 
-    /// 暂停期间只观察不动手：等音乐真开始播了再抢，既不打断播放，也不会凭空闪一下通话。
-    /// 前 12 秒查得勤一些（0.6 秒一次），之后放慢，避免长时间空转。
-    private func watchForPlaybackStart(attempts: Int) {
-        let interval: TimeInterval = attempts < 20 ? 0.6 : 1.5
-        DispatchQueue.main.asyncAfter(deadline: .now() + interval) { [weak self] in
-            guard let self, self.reclaiming else { return }
-            guard self.restoresRoute else { self.reclaiming = false; return }
-            guard self.isOnBikeOutput else {
-                self.reclaiming = false
-                self.onEvent?(CWL("输出已自行离开车机：{1}", [self.currentOutputNames()]))
-                return
-            }
-            if self.isAudioPlaying {
-                self.onEvent?(CWL("检测到开始播放，立即把输出抢回耳机"))
-                self.beginReclaim()
-                return
-            }
-            if attempts == 4 {
-                self.onEvent?(CWL("仍在暂停：不抢输出，开始播放后再切回（当前输出 {1}）", [self.currentOutputNames()]))
-            }
-            self.watchForPlaybackStart(attempts: attempts + 1)
-        }
-    }
-
     private func beginReclaim() {
-        // 从这一刻起重新计算：后面的轮次里只要观察到「暂停」，就说明用户本意是暂停，
-        // 抢回结束后要把被设备自动恢复的播放停回去。
-        observedPaused = false
         reclaimStartedAt = ProcessInfo.processInfo.systemUptime
         reclaimBluetooth(round: 1)
     }
@@ -636,7 +643,6 @@ final class HandlebarMediaBridge: NSObject {
             DispatchQueue.main.asyncAfter(deadline: .now() + wait) { [weak self] in
                 guard let self, self.reclaiming else { return }
                 guard self.restoresRoute else { self.reclaiming = false; return }
-                if !self.isAudioPlaying { self.observedPaused = true }
                 if self.isOnBikeOutput {
                     self.onEvent?(CWL("第 {1} 次自动切回未成功（当前输出 {2}）", ["\(round)", self.currentOutputNames()]))
                     self.reclaimBluetooth(round: round + 1)
@@ -687,6 +693,7 @@ final class HandlebarMediaBridge: NSObject {
     /// 抢回成功：只把类别换回立体声，**不碰播放状态**——用户按 ENT 暂停就该一直暂停。
     private func finishReclaim() {
         reclaiming = false
+        lastReclaimEndAt = ProcessInfo.processInfo.systemUptime
         onEvent?(CWL("已把输出切回 {1}（未改动播放状态）", [currentOutputNames()]))
         let session = AVAudioSession.sharedInstance()
         if session.category == .playAndRecord {
@@ -720,15 +727,16 @@ final class HandlebarMediaBridge: NSObject {
 
     /// 设备链路重建（车机/耳机从 A2DP 掉下来又连上）后，它们自己会发一条 play
     /// ——「连上就自动播放」是车机和多数蓝牙耳机的固有行为，iOS 拦不住。
-    /// 所以：本次抢回过程中确认过音乐是暂停的，结束后却发现它自己响了，就按用户
-    /// 原来的状态停回去。期间用户按过车把键（会留下音量步进）就不插手。
+    /// 所以：本次抢回的目标状态是「暂停」时，结束后若音乐自己响了，就再暂停一次；
+    /// 目标状态是「播放」时什么都不做。期间用户按过车把键（会留下音量步进）就不插手。
     private func restoreUserPauseIfNeeded() {
-        guard observedPaused, isAudioPlaying else { return }
+        guard reclaimWantsPaused, isAudioPlaying else { return }
         guard lastKeyActivityAt <= reclaimStartedAt else {
             onEvent?(CWL("抢回后检测到车把按键，播放状态交回给你"))
             return
         }
         onEvent?(CWL("链路重建后设备自己开始播放了，已按你的暂停状态再暂停一次"))
+        lastReclaimEndAt = ProcessInfo.processInfo.systemUptime
         onMediaKey?(.pause)
     }
 
