@@ -7823,6 +7823,23 @@
         }
       }
     },
+    "回落仍未恢复，重新把输出钉回耳机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The fallback did not return by itself; pinning the output back to the headset again"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "回落仍未恢复，重新把输出钉回耳机"
+          }
+        }
+      }
+    },
     "固定尺寸": {
       "extractionState": "manual",
       "localizations": {
@@ -10597,6 +10614,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "抢回后检测到车把按键，播放状态交回给你"
+          }
+        }
+      }
+    },
+    "抢回后音乐没有在播放，已按你的播放意图补发一次播放": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The music is not playing after the reclaim; sent play once more to match your intent"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "抢回后音乐没有在播放，已按你的播放意图补发一次播放"
           }
         }
       }
@@ -14316,6 +14350,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有画面时，保持 CarWithin 运行，再到九号出行开启投屏导航。仪表出画后，可尝试从多任务界面划掉九号出行；若仪表随之退出投屏，则该型号需要保留官方会话。"
+          }
+        }
+      }
+    },
+    "沿用 ENT 意图：抢回后保持{1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Using the ENT intent: keeping {1} after the reclaim"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "沿用 ENT 意图：抢回后保持{1}"
           }
         }
       }
@@ -18561,6 +18612,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bike ENT key → CarPlay {1} (audio route untouched)"
+          }
+        }
+      }
+    },
+    "车机 ENT（收到「{1}」）→ 当前{2}，下发{3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bike ENT (received \"{1}\") → currently {2}, sending {3}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "车机 ENT（收到「{1}」）→ 当前{2}，下发{3}"
           }
         }
       }
