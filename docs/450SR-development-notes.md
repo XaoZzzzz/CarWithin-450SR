@@ -36,10 +36,12 @@
 
 ## 开发路线
 
+目前的实现与待实测项目见 [开发交接与实测记录](450SR-handoff.md)。
+
 - [x] 阶段①：建立本仓库（1.0.5 基线 + 本笔记 + CI 自动打包）
-- [ ] 阶段②：移植 OpenCfMoto PXC/EasyConn 到 CarWithin，复现 450SR 可连接
-- [ ] 阶段③：手机连上车蓝牙自动启动 CarPlay 并连接仪表（参考 YouNai-012/CarWithin 补丁）
-- [ ] 阶段④：车把按键 → CarPlay 媒体控制/接听（参考 z626213826/CarWithin-handlebar 与 OpenCfMoto `HandlebarGestureEngine`）
+- [x] 阶段②：移植 OpenCfMoto PXC/EasyConn 到 CarWithin，复现 450SR 可连接
+- [x] 阶段③：手机连上车蓝牙自动启动 CarPlay 并连接仪表（参考 YouNai-012/CarWithin 补丁）
+- [x] 阶段④：车把按键 → CarPlay 媒体控制/接听（参考 z626213826/CarWithin-handlebar 与 OpenCfMoto `HandlebarGestureEngine`）
 
 ## 构建
 

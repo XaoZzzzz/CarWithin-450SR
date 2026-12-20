@@ -10,11 +10,11 @@ CarWithin 在同一台 iPhone 上启动、显示和触控本机 CarPlay。你可
 
 ## 下载与安装
 
-- [从 GitHub Releases 下载](https://github.com/XaoZzzzz/CarWithin-450SR/releases/latest)。当前版本为 **1.0.5（构建 17）**。
-- 下载 `CarWithin-1.0.5-unsigned.ipa`，用支持 IPA 的侧载工具按自己的签名方式签名并安装。按设备提示完成开发者信任或开启开发者模式。
+- [从 GitHub Releases 下载](https://github.com/XaoZzzzz/CarWithin-450SR/releases/latest)。请核对二开版标签和日志首行的构建号，详见 [450SR 开发与实测说明](docs/450SR-handoff.md)。
+- 下载对应版本的未签名 IPA，用支持 IPA 的侧载工具按自己的签名方式签名并安装。按设备提示完成开发者信任或开启开发者模式。
 - 最低安装目标为 iOS/iPadOS 16.0，arm64；iOS 15 不支持安装。安装目标降低不等于所有旧系统均已实测，iOS 16.x 的本机 CarPlay、声音和后台行为仍需对应设备验证。实际可用性取决于设备、系统版本和签名方式。CarWithin 使用 iOS 私有接口，系统升级后可能需要重新验证。
 
-## 1.0.5 更新
+## 上游基线 1.0.5 更新
 
 - 新增极核 SE+ 5/5.5 寸、AE2 Pro 5 寸和春风 5/6.2 寸适配入口，调整仪表菜单顺序。
 - 新增可选的蚂蚁 ANT BMS 实时读取与电池卡片，默认关闭。
