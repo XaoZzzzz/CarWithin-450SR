@@ -1744,7 +1744,9 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
             return text.isEmpty ? fallback : text
         }
         switch outputMode {
-        case .cfmoto5, .cfmoto62: return value(cfmotoAddressField, "192.168.0.1")
+        // 手填地址优先。留空时只认实测仪表网段，避免把任意 Wi-Fi 当成车机。
+        case .cfmoto5: return value(cfmotoAddressField, "192.168.49.1")
+        case .cfmoto62: return value(cfmotoAddressField, "192.168.0.1")
         case .tailing: return value(tailingAddressField, "192.168.1.1")
         case .ninebot43: return value(ninebot43AddressField, "192.168.169.1")
         case .ninebot, .ninebotSeven: return value(ninebotAddressField, "192.168.1.1")
@@ -2396,7 +2398,7 @@ extension ReceiverViewController {
         zeehoSEPlusCanvasControl.addTarget(self, action: #selector(zeehoVideoSettingsChanged), for: .valueChanged)
         zeehoSEPlusVideoModeControl.selectedSegmentIndex = (ZeehoVideoMode(rawValue: defaults.integer(forKey: "zeehoSEPlusVideoMode")) ?? .transcode).rawValue
         zeehoSEPlusVideoModeControl.addTarget(self, action: #selector(zeehoVideoSettingsChanged), for: .valueChanged)
-        cfmotoAddressField.text = defaults.string(forKey: "cfmotoAddress") ?? "192.168.0.1"
+        cfmotoAddressField.text = defaults.string(forKey: "cfmotoAddress") ?? ""
         cfmotoAddressField.keyboardType = .decimalPad
         cfmotoAddressField.addTarget(self, action: #selector(saveHeadUnitOutput), for: .editingDidEnd)
         ninebotAddressField.text = defaults.string(forKey: "ninebotAddress") ?? "192.168.1.1"

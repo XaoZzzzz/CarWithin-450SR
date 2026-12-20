@@ -69,7 +69,8 @@ final class AutoStartCoordinator {
     private func sample() {
         wifiIPv4 = ReceiverConfiguration.wifiIPv4Address()
         bluetoothName = Self.bluetoothAudioPort()
-        onTick?()
+        // onTick 会读取 UIKit 开关，并可能停止投屏。与 onStateChanged 保持同一队列。
+        DispatchQueue.main.async { [weak self] in self?.onTick?() }
         evaluate()
     }
 
