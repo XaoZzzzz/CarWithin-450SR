@@ -1688,7 +1688,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                     .control(CWL("长按 ▲/▼ 切歌"), icon: ("music.note.list", .systemPurple), handlebarVolumeGestureSwitch),
                     .control(CWL("上=上一曲、下=下一曲"), icon: ("arrow.up.arrow.down", .systemBlue), handlebarDirectionSwitch),
                     .control(CWL("切歌后恢复音量"), icon: ("speaker.wave.2", .systemOrange), handlebarRestoreSwitch),
-                    .control(CWL("ENT 键转 CarPlay 暂停"), icon: ("hand.raised", .systemRed), handlebarEntSwitch),
+                    .control(CWL("ENT 键切换播放与暂停"), icon: ("hand.raised", .systemRed), handlebarEntSwitch),
                     .control(CWL("车机抢占声音通道后自动恢复"), icon: ("arrow.triangle.branch", .systemBlue), handlebarRouteSwitch)
                 ]),
                 SettingsSection(footer: CWL("ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不擅自改动你的播放意图：你按 ENT 暂停就保持暂停，按 ENT 播放就保持播放；链路重建后设备若自己开始播放，只在你要的是暂停时才停回去，要的是播放就让它继续。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。"), [

@@ -1635,13 +1635,13 @@
         }
       }
     },
-    "ENT 键转 CarPlay 暂停": {
+    "ENT 键切换播放与暂停": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Forward ENT key to CarPlay pause"
+            "value": "Toggle playback with ENT"
           }
         }
       }
@@ -14350,6 +14350,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "没有画面时，保持 CarWithin 运行，再到九号出行开启投屏导航。仪表出画后，可尝试从多任务界面划掉九号出行；若仪表随之退出投屏，则该型号需要保留官方会话。"
+          }
+        }
+      }
+    },
+    "本轮抢回后保持{1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "After restoring the headset, keep playback {1}"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "本轮抢回后保持{1}"
+          }
+        }
+      }
+    },
+    "未确认播放意图，仅恢复耳机输出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No confirmed playback change. Restoring headset output only."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未确认播放意图，仅恢复耳机输出"
           }
         }
       }
