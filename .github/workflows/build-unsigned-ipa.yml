@@ -14,6 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Test handlebar playback recovery
+        run: |
+          swiftc App/HandlebarRecovery.swift Tools/HandlebarRecoveryTests.swift -o "$RUNNER_TEMP/ent-tests"
+          "$RUNNER_TEMP/ent-tests"
+
       - name: Inject MFi identity (from repo secrets, not committed)
         env:
           MFI_CERT_P7B: ${{ secrets.MFI_CERT_P7B }}
