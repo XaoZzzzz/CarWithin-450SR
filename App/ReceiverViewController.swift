@@ -1691,7 +1691,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                     .control(CWL("ENT 键切换播放与暂停"), icon: ("hand.raised", .systemRed), handlebarEntSwitch),
                     .control(CWL("车机抢占声音通道后自动恢复"), icon: ("arrow.triangle.branch", .systemBlue), handlebarRouteSwitch)
                 ]),
-                SettingsSection(footer: CWL("ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不擅自改动你的播放意图：你按 ENT 暂停就保持暂停，按 ENT 播放就保持播放；链路重建后设备若自己开始播放，只在你要的是暂停时才停回去，要的是播放就让它继续。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。"), [
+                SettingsSection(footer: CWL("车把 ENT 切换播放与暂停。开启车把按键桥、ENT 和音频自动恢复后，耳机播放时若春风车机接管输出，App 会先观察是否暂停，必要时尝试暂停一次。暂停期间输出可能停在车机，检测到恢复播放后再尝试切回耳机，可能短暂显示通话提示。系统未传递按键时只能根据路由和音频状态推断，若手动切换设备时误暂停，可关闭 ENT 转发。来电或通话中按方向键可接听或挂断。"), [
                     .info(CWL("当前构建"), BuildStamp.stamp),
                     .info(CWL("上次按键"), handlebarLastEvent.isEmpty ? CWL("尚未触发") : handlebarLastEvent)
                 ])

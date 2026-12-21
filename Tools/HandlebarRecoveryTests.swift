@@ -6,8 +6,7 @@ struct HandlebarRecoveryTests {
         var state = HandlebarRecovery()
         // One correction across every observation, even if the player never responds.
         for playing in [true, false] {
-            state.recordENT(playing: playing, now: 1, duringRecovery: false)
-            state.begin(now: 1.1, stable: playing, current: !playing)
+            state.begin(now: 1.1, stable: !playing, current: playing)
             let route = state.routeID
             let intent = state.intentID
             precondition(state.correction(route: route, intent: intent, playing: playing) == nil)
@@ -49,6 +48,56 @@ struct HandlebarRecoveryTests {
         let currentIntent = state.intentID
         state.recordENT(playing: true, now: 14, duringRecovery: false)
         precondition(state.correction(route: currentRoute, intent: currentIntent, playing: true) == nil)
+        // run-49: two independent attempts starting with music on the headset.
+        // The first has stale "playing" samples, the second a delayed system pause.
+        for delayedPause in [false, true] {
+            state.stop()
+            state.begin(now: 20, stable: true, current: true, bikeENT: true)
+            precondition(state.watch != nil)
+            precondition(state.observe(now: 20.25, playing: true) == .wait)
+            let firstAction = state.observe(now: 20.5, playing: !delayedPause)
+            precondition(firstAction == (delayedPause ? .wait : .pauseOnce))
+            let next = state.observe(now: 20.75, playing: false)
+            precondition(next == (delayedPause ? .paused : .wait))
+            if !delayedPause {
+                precondition(state.observe(now: 21, playing: false) == .paused)
+            }
+            precondition(state.observe(now: 30, playing: false) == .wait)
+            precondition(state.observe(now: 31, playing: true) == .wait)
+            precondition(state.observe(now: 31.25, playing: false) == .wait)
+            precondition(state.observe(now: 32, playing: true) == .wait)
+            precondition(state.observe(now: 32.25, playing: true) == .resume)
+            precondition(state.watch == nil && state.target == true)
+        }
+
+        // No duplicate pause for an explicit command. A new press wins.
+        state.recordENT(playing: false, now: 39.8, duringRecovery: false)
+        state.begin(now: 40, stable: true, current: true, bikeENT: true)
+        precondition(state.observe(now: 40.75, playing: true) == .wait)
+        state.recordENT(playing: true, now: 41, duringRecovery: true)
+        precondition(state.watch == nil && state.target == true)
+
+        // No inferred pause on unrelated routes or when the old reading was absent.
+        state.begin(now: 42, stable: true, current: true)
+        precondition(state.watch == nil && state.target == nil)
+        state.begin(now: 43, stable: nil, current: true, bikeENT: true)
+        precondition(state.watch == nil)
+        state.begin(now: 44, stable: false, current: true, bikeENT: true)
+        precondition(state.watch == nil && state.target == true)
+
+        // No response to pause: fail open to route recovery, never send it twice.
+        state.begin(now: 45, stable: true, current: true, bikeENT: true)
+        precondition(state.observe(now: 45.5, playing: true) == .pauseOnce)
+        precondition(state.observe(now: 46.5, playing: true) == .wait)
+        precondition(state.observe(now: 47, playing: true) == .restoreOnly)
+        precondition(state.watch == nil && state.target == nil)
+
+        // A silent bounce must not immediately trigger HFP. Stop invalidates the watch.
+        state.deferSilentRetry(now: 50)
+        precondition(state.observe(now: 50.25, playing: false) == .wait)
+        precondition(state.observe(now: 50.5, playing: false) == .paused)
+        state.stop()
+        precondition(state.observe(now: 52, playing: true) == .wait && state.watch == nil)
         print("HandlebarRecovery tests passed")
     }
 }

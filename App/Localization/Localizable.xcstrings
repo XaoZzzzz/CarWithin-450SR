@@ -14371,6 +14371,142 @@
         }
       }
     },
+    "车机接管后仍有音频，尝试暂停一次（不开免提）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio still active after takeover. Trying pause once without hands-free mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "车机接管后仍有音频，尝试暂停一次（不开免提）"
+          }
+        }
+      }
+    },
+    "检测到暂停，等待恢复播放（不开免提）": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause detected. Waiting for playback without hands-free mode."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到暂停，等待恢复播放（不开免提）"
+          }
+        }
+      }
+    },
+    "检测到持续播放，开始恢复耳机输出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Playback resumed. Restoring headset output."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到持续播放，开始恢复耳机输出"
+          }
+        }
+      }
+    },
+    "未确认暂停，仅恢复耳机输出，不再补发媒体键": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause unconfirmed. Restoring headset output without further media commands."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未确认暂停，仅恢复耳机输出，不再补发媒体键"
+          }
+        }
+      }
+    },
+    "已退出暂停观察": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stopped monitoring for pause."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已退出暂停观察"
+          }
+        }
+      }
+    },
+    "车机回落时音频已停，暂不重开免提": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No audio on the bike output. Deferring hands-free retry."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "车机回落时音频已停，暂不重开免提"
+          }
+        }
+      }
+    },
+    "车机接管：此前{1}，当前{2}，暂停观察{3}": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bike takeover. Previous {1}, current {2}, pause monitoring {3}."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "车机接管：此前{1}，当前{2}，暂停观察{3}"
+          }
+        }
+      }
+    },
+    "车把 ENT 切换播放与暂停。开启车把按键桥、ENT 和音频自动恢复后，耳机播放时若春风车机接管输出，App 会先观察是否暂停，必要时尝试暂停一次。暂停期间输出可能停在车机，检测到恢复播放后再尝试切回耳机，可能短暂显示通话提示。系统未传递按键时只能根据路由和音频状态推断，若手动切换设备时误暂停，可关闭 ENT 转发。来电或通话中按方向键可接听或挂断。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENT toggles playback. With the handlebar bridge, ENT and route recovery enabled, the app checks for a pause when CFMOTO takes over headset playback and may send one pause command. Output can stay on the bike while paused. Restoring the headset when playback resumes may briefly show a call indicator. If iOS does not deliver the key, routing and audio are used to infer intent. Disable ENT forwarding if manually switching devices pauses music. Use a direction key to answer or end a call."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "车把 ENT 切换播放与暂停。开启车把按键桥、ENT 和音频自动恢复后，耳机播放时若春风车机接管输出，App 会先观察是否暂停，必要时尝试暂停一次。暂停期间输出可能停在车机，检测到恢复播放后再尝试切回耳机，可能短暂显示通话提示。系统未传递按键时只能根据路由和音频状态推断，若手动切换设备时误暂停，可关闭 ENT 转发。来电或通话中按方向键可接听或挂断。"
+          }
+        }
+      }
+    },
     "未确认播放意图，仅恢复耳机输出": {
       "extractionState": "manual",
       "localizations": {
