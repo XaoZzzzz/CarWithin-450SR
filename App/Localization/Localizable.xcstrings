@@ -20499,6 +20499,244 @@
           }
         }
       }
+    },
+    "车把与音频": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Handlebar & Audio"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "车把与音频"
+          }
+        }
+      }
+    },
+    "ENT 播放与暂停": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENT playback"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENT 播放与暂停"
+          }
+        }
+      }
+    },
+    "系统原生": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统原生"
+          }
+        }
+      }
+    },
+    "辅助切歌": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assisted track skip"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "辅助切歌"
+          }
+        }
+      }
+    },
+    "先试原生长按切歌。仅当长按只调音量时开启辅助，否则可能重复切歌。辅助模式根据连续音量变化判断，手机或耳机按键也可能触发，音量不会自动复位。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try the normal long press first. Enable only if holding a button changes volume without skipping. Otherwise tracks may skip twice. This mode infers a hold from volume changes, including possible phone or headset input. Volume is not reset."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先试原生长按切歌。仅当长按只调音量时开启辅助，否则可能重复切歌。辅助模式根据连续音量变化判断，手机或耳机按键也可能触发，音量不会自动复位。"
+          }
+        }
+      }
+    },
+    "按 ENT 可能切到车机。App 不会强制抢回。可在 iPhone 设置 → 通用 → 隔空播放与连续互通中试用“继续用耳机收听音频”，效果取决于设备。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ENT may switch output to the dashboard. The app leaves routing to iOS. Try Settings → General → AirPlay & Continuity → Keep Audio with Headphones. Support varies by device."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按 ENT 可能切到车机。App 不会强制抢回。可在 iPhone 设置 → 通用 → 隔空播放与连续互通中试用“继续用耳机收听音频”，效果取决于设备。"
+          }
+        }
+      }
+    },
+    "当前设备": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Current device"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前设备"
+          }
+        }
+      }
+    },
+    "音频通道": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio profile"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音频通道"
+          }
+        }
+      }
+    },
+    "选择音频输出": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choose audio output"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "选择音频输出"
+          }
+        }
+      }
+    },
+    "诊断": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断"
+          }
+        }
+      }
+    },
+    "投屏时记录最近 100 条事件。输出变化无法证明按下了 ENT。导出仅包含构建标识、系统版本及车把与音频记录。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The last 100 events are recorded while projecting. An output change does not identify an ENT press. Export includes only the build, iOS version and handlebar/audio events."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "投屏时记录最近 100 条事件。输出变化无法证明按下了 ENT。导出仅包含构建标识、系统版本及车把与音频记录。"
+          }
+        }
+      }
+    },
+    "最近事件": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recent events"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最近事件"
+          }
+        }
+      }
+    },
+    "导出音频日志": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export audio log"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出音频日志"
+          }
+        }
+      }
+    },
+    "导出失败": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出失败"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

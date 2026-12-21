@@ -362,14 +362,14 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var autoStartLastTrigger = ""
     private var lastDashboardSeen = Date()
     private let hotspotAutoJoinSwitch = UISwitch()
-    // MARK: 车把按键（音量摇杆 → 切歌）
+    // MARK: 车把与音频
     private let handlebarSwitch = UISwitch()
     private let handlebarDirectionSwitch = UISwitch()
-    private let handlebarRestoreSwitch = UISwitch()
-    private let handlebarEntSwitch = UISwitch()
-    private let handlebarRouteSwitch = UISwitch()
-    private let handlebarVolumeGestureSwitch = UISwitch()
-    private var handlebarLastEvent = ""
+    private let handlebarPicker: AVRoutePickerView = {
+        let picker = AVRoutePickerView(frame: CGRect(x: 0, y: 0, width: 44, height: 36))
+        picker.prioritizesVideoDevices = false
+        return picker
+    }()
     /// 车把按键事件独立留存（应用内日志只有 200 行，链路日志几秒就会把按键事件冲掉）。
     private var handlebarEventHistory: [String] = []
     private var launchedTransportTest = false
@@ -1637,66 +1637,93 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         autoStart.nameFilter = autoStartNameField.text ?? ""
     }
 
-    // MARK: 车把按键（音量摇杆 → 切歌）
+    // MARK: 车把与音频
+
+    private let handlebarClock: DateFormatter = {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "HH:mm:ss.SSS"
+        return formatter
+    }()
 
     private func configureHandlebar() {
-        handlebarSwitch.isOn = HandlebarMediaBridge.shared.isEnabled
-        handlebarDirectionSwitch.isOn = HandlebarMediaBridge.shared.swapsDirection
-        handlebarRestoreSwitch.isOn = HandlebarMediaBridge.shared.restoresVolume
-        handlebarEntSwitch.isOn = HandlebarMediaBridge.shared.forwardsEntKey
-        handlebarRouteSwitch.isOn = HandlebarMediaBridge.shared.restoresRoute
-        handlebarVolumeGestureSwitch.isOn = HandlebarMediaBridge.shared.longPressSkipEnabled
-        [handlebarSwitch, handlebarDirectionSwitch, handlebarRestoreSwitch, handlebarEntSwitch, handlebarRouteSwitch, handlebarVolumeGestureSwitch].forEach {
-            $0.addTarget(self, action: #selector(handlebarSettingsChanged), for: .valueChanged)
+        let bridge = HandlebarMediaBridge.shared
+        handlebarSwitch.isOn = bridge.assisted
+        handlebarDirectionSwitch.isOn = bridge.upIsPrevious
+        for control in [handlebarSwitch, handlebarDirectionSwitch] {
+            control.addTarget(self, action: #selector(handlebarSettingsChanged), for: .valueChanged)
         }
-        HandlebarMediaBridge.shared.onEvent = { [weak self] message in
+        bridge.onEvent = { [weak self] message in
             guard let self else { return }
-            self.handlebarLastEvent = message
-            self.handlebarEventHistory.append(message)
-            if self.handlebarEventHistory.count > 100 { self.handlebarEventHistory.removeFirst(self.handlebarEventHistory.count - 100) }
+            let entry = self.handlebarClock.string(from: Date()) + " " + message
+            self.handlebarEventHistory.append(entry)
+            if self.handlebarEventHistory.count > 100 { self.handlebarEventHistory.removeFirst() }
             self.log(message)
         }
-        // 车把按键 → CarPlay HID 媒体键 / 电话 hookSwitch。
-        HandlebarMediaBridge.shared.onCommand = { [weak self] control in
-            self?.receiver.press(control)
-        }
-        // ENT 播放/暂停 → CarPlay HID 精确媒体键（不切换音频路由）。
-        HandlebarMediaBridge.shared.onMediaKey = { [weak self] key in
-            self?.receiver.pressMediaKey(key)
+        bridge.onTrack = { [weak self] track in
+            self?.receiver.press(track == .previous ? .previous : .next)
         }
     }
 
     @objc private func handlebarSettingsChanged() {
         let bridge = HandlebarMediaBridge.shared
-        bridge.isEnabled = handlebarSwitch.isOn
-        bridge.swapsDirection = handlebarDirectionSwitch.isOn
-        bridge.restoresVolume = handlebarRestoreSwitch.isOn
-        bridge.forwardsEntKey = handlebarEntSwitch.isOn
-        bridge.restoresRoute = handlebarRouteSwitch.isOn
-        bridge.longPressSkipEnabled = handlebarVolumeGestureSwitch.isOn
-        // 运行中即时生效。路由恢复独立于车把切歌开关。
-        bridge.stop()
-        if running && (bridge.isEnabled || bridge.restoresRoute) { bridge.start() }
+        bridge.assisted = handlebarSwitch.isOn
+        bridge.upIsPrevious = handlebarDirectionSwitch.isOn
+        bridge.refreshIfRunning()
         reloadVisibleSettings()
     }
 
     private func handlebarPage() -> SettingsPageController {
-        page(CWL("车把按键")) { [unowned self] in
-            [
-                SettingsSection(footer: CWL("实测投屏状态下：短按车把 ▲/▼ 只改变 1 步音量（调音量），长按则每约 0.17 秒改变 1 步（1 秒约 6 步）。因此本功能把「连续快速 ≥3 步」识别为长按 → 切歌一次，并把长按期间被拉高的音量拨回；短按和慢速连按一律不干预，按原样调音量。手机实体音量键由系统通知识别并忽略，不会误切。耳机本地音量键无法与车把区分：短按不切歌，长按可能被当成车把长按。"), [
-                    .control(CWL("启用车把按键桥"), icon: ("music.note", .systemGreen), handlebarSwitch),
-                    .control(CWL("长按 ▲/▼ 切歌"), icon: ("music.note.list", .systemPurple), handlebarVolumeGestureSwitch),
-                    .control(CWL("上=上一曲、下=下一曲"), icon: ("arrow.up.arrow.down", .systemBlue), handlebarDirectionSwitch),
-                    .control(CWL("切歌后恢复音量"), icon: ("speaker.wave.2", .systemOrange), handlebarRestoreSwitch),
-                    .control(CWL("ENT 键切换播放与暂停"), icon: ("hand.raised", .systemRed), handlebarEntSwitch),
-                    .control(CWL("车机抢占声音通道后自动恢复"), icon: ("arrow.triangle.branch", .systemBlue), handlebarRouteSwitch)
+        page(CWL("车把与音频")) { [unowned self] in
+            var controls: [SettingsRow] = [
+                .info(CWL("ENT 播放与暂停"), CWL("系统原生")),
+                .control(CWL("辅助切歌"), icon: ("music.note.list", .systemPurple), handlebarSwitch)
+            ]
+            if handlebarSwitch.isOn {
+                controls.append(.control(CWL("上=上一曲、下=下一曲"), icon: ("arrow.up.arrow.down", .systemBlue), handlebarDirectionSwitch))
+            }
+            return [
+                SettingsSection(CWL("车把按键"), footer: CWL("先试原生长按切歌。仅当长按只调音量时开启辅助，否则可能重复切歌。辅助模式根据连续音量变化判断，手机或耳机按键也可能触发，音量不会自动复位。"), controls),
+                SettingsSection(CWL("声音输出"), footer: CWL("按 ENT 可能切到车机。App 不会强制抢回。可在 iPhone 设置 → 通用 → 隔空播放与连续互通中试用“继续用耳机收听音频”，效果取决于设备。"), [
+                    .info(CWL("当前设备"), AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName).joined(separator: "、")),
+                    .info(CWL("音频通道"), AudioRouteSnapshot.describe(AVAudioSession.sharedInstance().currentRoute)),
+                    .control(CWL("选择音频输出"), icon: ("headphones", .systemOrange), handlebarPicker)
                 ]),
-                SettingsSection(footer: CWL("车把 ENT 切换播放与暂停。开启车把按键桥、ENT 和音频自动恢复后，耳机播放时若春风车机接管输出，App 会先观察是否暂停，必要时尝试暂停一次。暂停期间输出可能停在车机，检测到恢复播放后再尝试切回耳机，可能短暂显示通话提示。系统未传递按键时只能根据路由和音频状态推断，若手动切换设备时误暂停，可关闭 ENT 转发。来电或通话中按方向键可接听或挂断。"), [
+                SettingsSection(CWL("诊断"), footer: CWL("投屏时记录最近 100 条事件。输出变化无法证明按下了 ENT。导出仅包含构建标识、系统版本及车把与音频记录。"), [
                     .info(CWL("当前构建"), BuildStamp.stamp),
-                    .info(CWL("上次按键"), handlebarLastEvent.isEmpty ? CWL("尚未触发") : handlebarLastEvent)
+                    .page(CWL("最近事件"), icon: ("list.bullet", .systemBlue)) { [unowned self] in self.handlebarHistoryPage() },
+                    .action(CWL("导出音频日志"), icon: ("square.and.arrow.up", .systemBlue)) { [unowned self] in self.shareHandlebarLog() }
                 ])
             ]
         }
+    }
+
+    private func handlebarHistoryPage() -> SettingsPageController {
+        page(CWL("最近事件")) { [unowned self] in
+            let entries = UILabel()
+            entries.text = handlebarEventHistory.isEmpty ? CWL("尚未触发") : handlebarEventHistory.reversed().joined(separator: "\n\n")
+            return [SettingsSection([.note(entries)])]
+        }
+    }
+
+    private func shareHandlebarLog() {
+        let text = ([BuildStamp.stamp, "iOS " + UIDevice.current.systemVersion] + handlebarEventHistory).joined(separator: "\n")
+        let file = FileManager.default.temporaryDirectory.appendingPathComponent("450SR-audio-\(UUID().uuidString.prefix(8)).txt")
+        do {
+            try text.write(to: file, atomically: true, encoding: .utf8)
+        } catch {
+            alert(CWL("导出失败"), error.localizedDescription)
+            return
+        }
+        let sheet = UIActivityViewController(activityItems: [file], applicationActivities: nil)
+        let presenter = settingsNavigation ?? self
+        if let popover = sheet.popoverPresentationController {
+            popover.sourceView = presenter.view
+            popover.sourceRect = CGRect(x: presenter.view.bounds.midX, y: presenter.view.bounds.midY, width: 1, height: 1)
+            popover.permittedArrowDirections = []
+        }
+        sheet.completionWithItemsHandler = { _, _, _, _ in try? FileManager.default.removeItem(at: file) }
+        presenter.present(sheet, animated: true)
     }
 
     private func handleAutoStart(_ state: AutoStartCoordinator.State) {
@@ -1993,9 +2020,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         }
     }
 
-    /// 车把按键桥 + 日志接口：所有投屏模式都必须启用。
-    /// v0.2.5 及之前只挂在「接收」分支上，春风仪表使用的「本机 CarPlay」分支漏调，
-    /// 导致 ENT 抢占恢复、按键切歌与 /logs 接口在该模式下完全不生效。
+    /// 所有投屏模式共用只读音频诊断和可选的辅助切歌。
     private func startRuntimeServices(address: String) {
         HandlebarMediaBridge.shared.start()
         logServer.start(logProvider: { [weak self] in
@@ -2693,9 +2718,8 @@ extension ReceiverViewController {
                 if self.autoStartBluetoothSwitch.isOn && self.autoStartWiFiSwitch.isOn { return CWL("蓝牙 + 仪表 Wi-Fi") }
                 return self.autoStartBluetoothSwitch.isOn ? CWL("车机蓝牙") : CWL("仪表 Wi-Fi")
             }) { [unowned self] in self.autoStartPage() })
-            connection.append(.page(CWL("车把按键"), icon: ("music.note", .systemGreen), detail: { [unowned self] in
-                if !HandlebarMediaBridge.shared.isEnabled { return CWL("关闭") }
-                return CWL("已启用")
+            connection.append(.page(CWL("车把与音频"), icon: ("music.note", .systemGreen), detail: {
+                HandlebarMediaBridge.shared.assisted ? CWL("辅助切歌") : CWL("系统原生")
             }) { [unowned self] in self.handlebarPage() })
             connection.append(.control(CWL("当前输出"), icon: ("point.3.connected.trianglepath.dotted", .systemIndigo), headUnitOutput))
             connection.append(.page(CWL("输出设置"), icon: ("slider.horizontal.3", .systemGray)) { [unowned self] in self.headUnitPage() })
