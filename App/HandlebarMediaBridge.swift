@@ -3,7 +3,7 @@ import CallKit
 import Foundation
 
 /// Runs on the main queue. Native mode only reads audio state. In particular
-/// no remote command targets, volume writes, audio session changes or timers.
+/// no remote command targets, volume writes, audio session changes or periodic sampling.
 final class HandlebarMediaBridge: NSObject, CXCallObserverDelegate {
     static let shared = HandlebarMediaBridge()
     private override init() {}
@@ -34,6 +34,67 @@ final class HandlebarMediaBridge: NSObject, CXCallObserverDelegate {
         session.currentRoute.outputs.map { $0.uid + "/" + $0.portType.rawValue }
     }
 
+    private var trial: SinglePressTrial?
+    private var trialToken: UUID?
+    private var trialVolume: NSKeyValueObservation?
+    private var trialOutput = [String]()
+    var onTrialStatus: ((String) -> Void)?
+
+    private var hasNonBikeStereo: Bool {
+        let ports = session.currentRoute.outputs
+        guard ports.count == 1, let port = ports.first else { return false }
+        return port.portType == .bluetoothA2DP && !HandlebarAudioPolicy.isBike(port.portName)
+    }
+
+    func startTrial() {
+        guard trial == nil else { return }
+        guard running, !assisted, !interrupted, hasNonBikeStereo else {
+            onTrialStatus?(CWL("请先开始投屏、关闭辅助切歌并选回蓝牙耳机。"))
+            return
+        }
+        let token = UUID()
+        trialToken = token
+        trialOutput = routeID
+        trial = SinglePressTrial()
+        trialVolume = session.observe(\.outputVolume, options: [.old, .new]) { [weak self] _, change in
+            guard let old = change.oldValue, let new = change.newValue else { return }
+            let time = ProcessInfo.processInfo.systemUptime
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.trialToken == token else { return }
+                guard self.routeID == self.trialOutput else { self.cancelTrial(); return }
+                self.trial?.record(from: old, to: new, at: time)
+            }
+        }
+        let prompt = CWL("15 秒内依次短按 ▲ ▼ ▲ ▼，每次间隔 2 秒。不要操作其他音量键。")
+        onTrialStatus?(prompt)
+        onEvent?("[检测] " + prompt)
+        DispatchQueue.main.asyncAfter(deadline: .now() + SinglePressTrial.duration) { [weak self] in
+            guard let self, self.trialToken == token, let trial = self.trial else { return }
+            guard self.routeID == self.trialOutput, self.hasNonBikeStereo else { self.cancelTrial(); return }
+            let message: String
+            switch trial.result {
+            case .silent: message = CWL("未观察到手机音量变化，保留原生长按切歌。")
+            case .alternating: message = CWL("检测到四次匹配的音量变化，尚不能确定按键来源。")
+            case .ambiguous: message = CWL("音量变化与测试顺序不符，无法确认单击信号。")
+            }
+            self.endTrial(message)
+        }
+    }
+
+    private func cancelTrial() {
+        if trial != nil { endTrial(CWL("输出或会话发生变化，本次检测已取消。")) }
+    }
+
+    private func endTrial(_ message: String) {
+        trialToken = nil
+        trialVolume?.invalidate()
+        trialVolume = nil
+        trial = nil
+        trialOutput.removeAll()
+        onTrialStatus?(message)
+        onEvent?("[检测] " + message)
+    }
+
     func refreshIfRunning() {
         guard running else { return }
         stop()
@@ -46,15 +107,17 @@ final class HandlebarMediaBridge: NSObject, CXCallObserverDelegate {
         let current = epoch
         outputID = routeID
         gesture.cancel(at: now)
-        onEvent?(assisted ? "[App] 辅助切歌已开启，ENT 交给系统" : "[App] 系统原生模式，无按键转发")
+        onEvent?(assisted ? "[App] 辅助长按切歌已开启" : "[App] 系统原生模式，无按键转发")
         onEvent?("[iOS] " + AudioRouteSnapshot.describe(session.currentRoute))
         observe(AVAudioSession.routeChangeNotification) { bridge, note in
+            bridge.cancelTrial()
             bridge.outputID = bridge.routeID
             bridge.gesture.cancel(at: bridge.now)
             bridge.onEvent?(AudioRouteSnapshot.change(note, session: bridge.session))
         }
         observe(AVAudioSession.interruptionNotification) { bridge, note in
             guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt else { return }
+            bridge.cancelTrial()
             bridge.interrupted = raw == AVAudioSession.InterruptionType.began.rawValue
             bridge.gesture.cancel(at: bridge.now)
             bridge.onEvent?(bridge.interrupted ? "[iOS] 音频中断开始" : "[iOS] 音频中断结束")
@@ -93,6 +156,7 @@ final class HandlebarMediaBridge: NSObject, CXCallObserverDelegate {
 
     func stop() {
         guard running else { return }
+        cancelTrial()
         running = false
         epoch &+= 1
         volume?.invalidate()

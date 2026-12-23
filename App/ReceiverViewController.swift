@@ -363,6 +363,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private var lastDashboardSeen = Date()
     private let hotspotAutoJoinSwitch = UISwitch()
     // MARK: 车把与音频
+    private let trialStatus = StatusLabel()
     private let handlebarSwitch = UISwitch()
     private let handlebarDirectionSwitch = UISwitch()
     private let handlebarPicker: AVRoutePickerView = {
@@ -1648,6 +1649,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     private func configureHandlebar() {
         let bridge = HandlebarMediaBridge.shared
+        trialStatus.text = CWL("只检测手机能否感知车把单击，不会发送切歌命令。")
+        bridge.onTrialStatus = { [weak self] message in self?.trialStatus.text = message }
         handlebarSwitch.isOn = bridge.assisted
         handlebarDirectionSwitch.isOn = bridge.upIsPrevious
         for control in [handlebarSwitch, handlebarDirectionSwitch] {
@@ -1676,23 +1679,43 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func handlebarPage() -> SettingsPageController {
         page(CWL("车把与音频")) { [unowned self] in
             var controls: [SettingsRow] = [
-                .info(CWL("ENT 播放与暂停"), CWL("系统原生")),
+                .info(CWL("播放与暂停"), CWL("使用耳机按键")),
                 .control(CWL("辅助切歌"), icon: ("music.note.list", .systemPurple), handlebarSwitch)
             ]
             if handlebarSwitch.isOn {
                 controls.append(.control(CWL("上=上一曲、下=下一曲"), icon: ("arrow.up.arrow.down", .systemBlue), handlebarDirectionSwitch))
             }
             return [
-                SettingsSection(CWL("车把按键"), footer: CWL("先试原生长按切歌。仅当长按只调音量时开启辅助，否则可能重复切歌。辅助模式根据连续音量变化判断，手机或耳机按键也可能触发，音量不会自动复位。"), controls),
-                SettingsSection(CWL("声音输出"), footer: CWL("按 ENT 可能切到车机。App 不会强制抢回。可在 iPhone 设置 → 通用 → 隔空播放与连续互通中试用“继续用耳机收听音频”，效果取决于设备。"), [
+                SettingsSection(CWL("车把按键"), footer: CWL("默认长按上下键切歌。仅当长按只调音量时开启辅助，否则可能重复切歌或误识别耳机音量键。"), controls),
+                SettingsSection(CWL("声音输出"), footer: CWL("建议耳机直连手机。车机接管声音时，可点右侧图标选回耳机，或配置连接自动化。按实体 ENT 仍可能切走声音。"), [
                     .info(CWL("当前设备"), AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName).joined(separator: "、")),
                     .info(CWL("音频通道"), AudioRouteSnapshot.describe(AVAudioSession.sharedInstance().currentRoute)),
-                    .control(CWL("选择音频输出"), icon: ("headphones", .systemOrange), handlebarPicker)
+                    .control(CWL("选择音频输出"), icon: ("headphones", .systemOrange), handlebarPicker),
+                    .page(CWL("连接后切回耳机"), icon: ("arrow.triangle.swap", .systemBlue)) { [unowned self] in self.headsetAutomationPage() }
+                ]),
+                SettingsSection(CWL("单击检测"), [
+                    .action(CWL("开始 15 秒检测"), icon: ("waveform", .systemTeal)) { HandlebarMediaBridge.shared.startTrial() },
+                    .note(trialStatus)
                 ]),
                 SettingsSection(CWL("诊断"), footer: CWL("投屏时记录最近 100 条事件。输出变化无法证明按下了 ENT。导出仅包含构建标识、系统版本及车把与音频记录。"), [
                     .info(CWL("当前构建"), BuildStamp.stamp),
                     .page(CWL("最近事件"), icon: ("list.bullet", .systemBlue)) { [unowned self] in self.handlebarHistoryPage() },
                     .action(CWL("导出音频日志"), icon: ("square.and.arrow.up", .systemBlue)) { [unowned self] in self.shareHandlebarLog() }
+                ])
+            ]
+        }
+    }
+
+    private func headsetAutomationPage() -> SettingsPageController {
+        page(CWL("连接后切回耳机")) {
+            [
+                SettingsSection(CWL("在 iPhone 快捷指令中设置一次"), [
+                    .guide(CWL("1 · 选择车机"), icon: ("antenna.radiowaves.left.and.right", .systemBlue), CWL("先连接耳机。在“快捷指令 → 自动化”新建蓝牙自动化，选择你的 CFMOTO，条件为已连接，选立即运行。")),
+                    .guide(CWL("2 · 等待并判断"), icon: ("timer", .systemOrange), CWL("添加“等待”2 秒，再添加 CarWithin 的“当前音频是否输出到春风车机”。它只判断输出设备，未检测到车机时返回否。")),
+                    .guide(CWL("3 · 仅在结果为是时切换"), icon: ("headphones", .systemGreen), CWL("添加“如果”，条件选上一步结果为真。在分支内搜索“播放位置”，设为你的 V9S。否则留空。无需添加播放或暂停。"))
+                ]),
+                SettingsSection(footer: CWL("这只在连接时尝试一次，无法锁定输出。若仪表名称不以 CFMOTO 开头、设备不可选或动作不可用，请手动选择耳机。"), [
+                    .guide(CWL("驻车验证"), icon: ("checkmark.circle", .systemBlue), CWL("耳机先播放，再连仪表。确认声音回到耳机，长按切歌、耳机暂停均正常。停用时关闭这条自动化。"))
                 ])
             ]
         }

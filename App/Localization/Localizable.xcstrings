@@ -20737,6 +20737,448 @@
           }
         }
       }
+    },
+    "只检测手机能否感知车把单击，不会发送切歌命令。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tests whether the phone sees button taps. No media commands will be sent."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "只检测手机能否感知车把单击，不会发送切歌命令。"
+          }
+        }
+      }
+    },
+    "播放与暂停": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play and pause"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "播放与暂停"
+          }
+        }
+      }
+    },
+    "使用耳机按键": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Headset buttons"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "使用耳机按键"
+          }
+        }
+      }
+    },
+    "默认长按上下键切歌。仅当长按只调音量时开启辅助，否则可能重复切歌或误识别耳机音量键。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold up or down to skip. Enable assistance only if holding changes volume without skipping. It can duplicate skips or mistake headset volume changes for presses."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认长按上下键切歌。仅当长按只调音量时开启辅助，否则可能重复切歌或误识别耳机音量键。"
+          }
+        }
+      }
+    },
+    "建议耳机直连手机。车机接管声音时，可点右侧图标选回耳机，或配置连接自动化。按实体 ENT 仍可能切走声音。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect headphones directly to your phone. Use the output picker or set up a connection automation. The physical ENT button may still switch output."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "建议耳机直连手机。车机接管声音时，可点右侧图标选回耳机，或配置连接自动化。按实体 ENT 仍可能切走声音。"
+          }
+        }
+      }
+    },
+    "连接后切回耳机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Return to headphones on connection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接后切回耳机"
+          }
+        }
+      }
+    },
+    "单击检测": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap detection"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "单击检测"
+          }
+        }
+      }
+    },
+    "开始 15 秒检测": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start 15-second test"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开始 15 秒检测"
+          }
+        }
+      }
+    },
+    "在 iPhone 快捷指令中设置一次": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time setup in iPhone Shortcuts"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 iPhone 快捷指令中设置一次"
+          }
+        }
+      }
+    },
+    "1 · 选择车机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 · Choose the bike"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 · 选择车机"
+          }
+        }
+      }
+    },
+    "先连接耳机。在“快捷指令 → 自动化”新建蓝牙自动化，选择你的 CFMOTO，条件为已连接，选立即运行。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Connect your headset first. Create a Bluetooth automation for your CFMOTO in Shortcuts. Select Is Connected and Run Immediately."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先连接耳机。在“快捷指令 → 自动化”新建蓝牙自动化，选择你的 CFMOTO，条件为已连接，选立即运行。"
+          }
+        }
+      }
+    },
+    "2 · 等待并判断": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 · Wait and check"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 · 等待并判断"
+          }
+        }
+      }
+    },
+    "添加“等待”2 秒，再添加 CarWithin 的“当前音频是否输出到春风车机”。它只判断输出设备，未检测到车机时返回否。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wait 2 seconds, then add the CarWithin action “Is audio routed to CFMOTO?”. It checks the output only."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加“等待”2 秒，再添加 CarWithin 的“当前音频是否输出到春风车机”。它只判断输出设备，未检测到车机时返回否。"
+          }
+        }
+      }
+    },
+    "3 · 仅在结果为是时切换": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 · Switch only if true"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 · 仅在结果为是时切换"
+          }
+        }
+      }
+    },
+    "添加“如果”，条件选上一步结果为真。在分支内搜索“播放位置”，设为你的 V9S。否则留空。无需添加播放或暂停。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add If with the previous result. Inside the true branch, use Change Playback Destination to select V9S. Leave Otherwise empty. No playback controls are needed."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加“如果”，条件选上一步结果为真。在分支内搜索“播放位置”，设为你的 V9S。否则留空。无需添加播放或暂停。"
+          }
+        }
+      }
+    },
+    "这只在连接时尝试一次，无法锁定输出。若仪表名称不以 CFMOTO 开头、设备不可选或动作不可用，请手动选择耳机。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This attempts one switch on connection. It cannot lock the output. Choose headphones manually if the dashboard name does not start with CFMOTO or the destination or action is unavailable."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这只在连接时尝试一次，无法锁定输出。若仪表名称不以 CFMOTO 开头、设备不可选或动作不可用，请手动选择耳机。"
+          }
+        }
+      }
+    },
+    "驻车验证": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Test while parked"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驻车验证"
+          }
+        }
+      }
+    },
+    "耳机先播放，再连仪表。确认声音回到耳机，长按切歌、耳机暂停均正常。停用时关闭这条自动化。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play in the headset, then connect the bike. Verify headset audio, long-press skip and headset pause. Disable the automation to stop using it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "耳机先播放，再连仪表。确认声音回到耳机，长按切歌、耳机暂停均正常。停用时关闭这条自动化。"
+          }
+        }
+      }
+    },
+    "请先开始投屏、关闭辅助切歌并选回蓝牙耳机。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start projection, disable assistance and select Bluetooth headphones first."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先开始投屏、关闭辅助切歌并选回蓝牙耳机。"
+          }
+        }
+      }
+    },
+    "15 秒内依次短按 ▲ ▼ ▲ ▼，每次间隔 2 秒。不要操作其他音量键。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap ▲ ▼ ▲ ▼ two seconds apart within 15 seconds. Avoid other volume controls."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "15 秒内依次短按 ▲ ▼ ▲ ▼，每次间隔 2 秒。不要操作其他音量键。"
+          }
+        }
+      }
+    },
+    "未观察到手机音量变化，保留原生长按切歌。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No phone volume changes observed. Keep native long-press skip."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "未观察到手机音量变化，保留原生长按切歌。"
+          }
+        }
+      }
+    },
+    "检测到四次匹配的音量变化，尚不能确定按键来源。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Four matching volume changes detected. The source is still unknown."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检测到四次匹配的音量变化，尚不能确定按键来源。"
+          }
+        }
+      }
+    },
+    "音量变化与测试顺序不符，无法确认单击信号。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The volume pattern was inconclusive."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "音量变化与测试顺序不符，无法确认单击信号。"
+          }
+        }
+      }
+    },
+    "输出或会话发生变化，本次检测已取消。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Output or session changed. Test cancelled."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输出或会话发生变化，本次检测已取消。"
+          }
+        }
+      }
+    },
+    "当前音频是否输出到春风车机": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is audio routed to CFMOTO?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前音频是否输出到春风车机"
+          }
+        }
+      }
+    },
+    "检查当前是否仅由 CFMOTO 蓝牙立体声输出。通话中或输出不匹配时返回否。此操作不检查播放进度，也不修改输出。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checks for a single CFMOTO stereo output. Returns false during a detected call or on other routes. Does not check playback progress or change output."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "检查当前是否仅由 CFMOTO 蓝牙立体声输出。通话中或输出不匹配时返回否。此操作不检查播放进度，也不修改输出。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

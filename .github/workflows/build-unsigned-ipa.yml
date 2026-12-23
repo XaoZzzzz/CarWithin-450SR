@@ -17,7 +17,7 @@ jobs:
       - name: Test opt-in handlebar gestures and native mode
         run: |
           python3 Tools/check_handlebar.py
-          swiftc App/HandlebarGesture.swift Tools/HandlebarGestureTests.swift -o "$RUNNER_TEMP/gesture-tests"
+          swiftc App/HandlebarAudioPolicy.swift App/HandlebarGesture.swift Tools/HandlebarGestureTests.swift -o "$RUNNER_TEMP/gesture-tests"
           "$RUNNER_TEMP/gesture-tests"
 
       - name: Inject MFi identity (from repo secrets, not committed)
