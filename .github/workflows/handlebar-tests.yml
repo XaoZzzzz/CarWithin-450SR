@@ -1,0 +1,27 @@
+name: Handlebar logic
+
+on:
+  push:
+    branches: [ refactor/450sr-v0.5 ]
+    paths:
+      - 'App/Handlebar*.swift'
+      - 'App/AudioRouteSnapshot.swift'
+      - 'App/ReceiverViewController.swift'
+      - 'Tools/HandlebarGestureTests.swift'
+      - 'Tools/check_handlebar.py'
+      - '.github/workflows/handlebar-tests.yml'
+
+permissions:
+  contents: read
+
+# Keep evaluating platform-independent behavior even if no Mac is available.
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 Tools/check_handlebar.py
+      - run: |
+          swiftc App/HandlebarAudioPolicy.swift App/HandlebarGesture.swift Tools/HandlebarGestureTests.swift -o "$RUNNER_TEMP/gesture-tests"
+          "$RUNNER_TEMP/gesture-tests"
