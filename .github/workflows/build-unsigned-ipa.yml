@@ -4,13 +4,21 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      runner:
+        description: Standard macOS image
+        type: choice
+        options:
+          - macos-15
+          - macos-26
+        default: macos-15
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner == 'macos-26' && 'macos-26' || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
 
