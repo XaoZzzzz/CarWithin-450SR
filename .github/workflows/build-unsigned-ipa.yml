@@ -11,6 +11,7 @@ on:
         options:
           - macos-15
           - macos-26
+          - macos-15-intel
         default: macos-15
 
 permissions:
@@ -18,7 +19,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ inputs.runner == 'macos-26' && 'macos-26' || 'macos-15' }}
+    runs-on: ${{ inputs.runner == 'macos-15-intel' && 'macos-15-intel' || inputs.runner == 'macos-26' && 'macos-26' || 'macos-15' }}
     steps:
       - uses: actions/checkout@v4
 
