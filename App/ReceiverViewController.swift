@@ -356,14 +356,10 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private let autoStopSwitch = UISwitch()
     private let autoStartNameField = UITextField()
     private let autoStart = AutoStartCoordinator()
-    /// 手动停止后抑制自动启动，直到触发条件消失。
-    private var autoStartSuppressed = false
-    private var autoStartInProgress = false
+    private var dashboardConnection = DashboardConnectionPolicy()
     private var autoStartLastTrigger = ""
-    private var lastDashboardSeen = Date()
     private let hotspotAutoJoinSwitch = UISwitch()
     // MARK: 车把与音频
-    private let trialStatus = StatusLabel()
     private let handlebarSwitch = UISwitch()
     private let handlebarDirectionSwitch = UISwitch()
     private let handlebarPicker: AVRoutePickerView = {
@@ -1630,6 +1626,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         defaults.set(autoStartBluetoothSwitch.isOn, forKey: "autoStartOnBluetooth")
         defaults.set(autoStartWiFiSwitch.isOn, forKey: "autoStartOnWiFi")
         defaults.set(autoStopSwitch.isOn, forKey: "autoStopOnDisconnect")
+        autoStart.refresh()
         reloadVisibleSettings()
     }
 
@@ -1649,8 +1646,6 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     private func configureHandlebar() {
         let bridge = HandlebarMediaBridge.shared
-        trialStatus.text = CWL("只检测手机能否感知车把单击，不会发送切歌命令。")
-        bridge.onTrialStatus = { [weak self] message in self?.trialStatus.text = message }
         handlebarSwitch.isOn = bridge.assisted
         handlebarDirectionSwitch.isOn = bridge.upIsPrevious
         for control in [handlebarSwitch, handlebarDirectionSwitch] {
@@ -1678,26 +1673,39 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     private func handlebarPage() -> SettingsPageController {
         page(CWL("车把与音频")) { [unowned self] in
+            let outputs = AVAudioSession.sharedInstance().currentRoute
+            let devices = outputs.outputs.map(\.portName).joined(separator: "、")
+            return [
+                SettingsSection(CWL("车把按键"), footer: CWL("按实体 ENT 可能将声音切到仪表。需要暂停时请用耳机按键。"), [
+                    .info(CWL("切歌"), CWL("长按 ▲ / ▼")),
+                    .info(CWL("播放与暂停"), CWL("使用耳机按键"))
+                ]),
+                SettingsSection(CWL("声音输出"), [
+                    .info(CWL("当前设备"), devices.isEmpty ? "—" : devices),
+                    .info(CWL("音频通道"), AudioRouteSnapshot.describe(outputs)),
+                    .control(CWL("选择音频输出"), icon: ("headphones", .systemOrange), handlebarPicker),
+                    .page(CWL("连接后切回耳机"), icon: ("arrow.triangle.swap", .systemBlue)) { [unowned self] in self.headsetAutomationPage() }
+                ]),
+                SettingsSection([
+                    .page(CWL("兼容与诊断"), icon: ("slider.horizontal.3", .systemGray), detail: { [unowned self] in
+                        self.handlebarSwitch.isOn ? CWL("辅助切歌") : CWL("系统原生")
+                    }) { [unowned self] in self.handlebarOptionsPage() }
+                ])
+            ]
+        }
+    }
+
+    private func handlebarOptionsPage() -> SettingsPageController {
+        page(CWL("兼容与诊断")) { [unowned self] in
             var controls: [SettingsRow] = [
-                .info(CWL("播放与暂停"), CWL("使用耳机按键")),
                 .control(CWL("辅助切歌"), icon: ("music.note.list", .systemPurple), handlebarSwitch)
             ]
             if handlebarSwitch.isOn {
                 controls.append(.control(CWL("上=上一曲、下=下一曲"), icon: ("arrow.up.arrow.down", .systemBlue), handlebarDirectionSwitch))
             }
             return [
-                SettingsSection(CWL("车把按键"), footer: CWL("默认长按上下键切歌。仅当长按只调音量时开启辅助，否则可能重复切歌或误识别耳机音量键。"), controls),
-                SettingsSection(CWL("声音输出"), footer: CWL("建议耳机直连手机。车机接管声音时，可点右侧图标选回耳机，或配置连接自动化。按实体 ENT 仍可能切走声音。"), [
-                    .info(CWL("当前设备"), AVAudioSession.sharedInstance().currentRoute.outputs.map(\.portName).joined(separator: "、")),
-                    .info(CWL("音频通道"), AudioRouteSnapshot.describe(AVAudioSession.sharedInstance().currentRoute)),
-                    .control(CWL("选择音频输出"), icon: ("headphones", .systemOrange), handlebarPicker),
-                    .page(CWL("连接后切回耳机"), icon: ("arrow.triangle.swap", .systemBlue)) { [unowned self] in self.headsetAutomationPage() }
-                ]),
-                SettingsSection(CWL("单击检测"), [
-                    .action(CWL("开始 15 秒检测"), icon: ("waveform", .systemTeal)) { HandlebarMediaBridge.shared.startTrial() },
-                    .note(trialStatus)
-                ]),
-                SettingsSection(CWL("诊断"), footer: CWL("投屏时记录最近 100 条事件。输出变化无法证明按下了 ENT。导出仅包含构建标识、系统版本及车把与音频记录。"), [
+                SettingsSection(footer: CWL("默认关闭。仅当长按只调音量时开启。连续音量变化可能被误认成切歌，原生切歌正常时请保持关闭。"), controls),
+                SettingsSection(CWL("诊断"), footer: CWL("仅导出构建标识、系统版本及最近 100 条车把与音频事件。"), [
                     .info(CWL("当前构建"), BuildStamp.stamp),
                     .page(CWL("最近事件"), icon: ("list.bullet", .systemBlue)) { [unowned self] in self.handlebarHistoryPage() },
                     .action(CWL("导出音频日志"), icon: ("square.and.arrow.up", .systemBlue)) { [unowned self] in self.shareHandlebarLog() }
@@ -1709,13 +1717,13 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func headsetAutomationPage() -> SettingsPageController {
         page(CWL("连接后切回耳机")) {
             [
-                SettingsSection(CWL("在 iPhone 快捷指令中设置一次"), [
+                SettingsSection(CWL("在 iPhone 快捷指令中设置一次"), footer: CWL("已有自动化能正常切回耳机时，保留原设置即可，不要再建第二条。"), [
                     .guide(CWL("1 · 选择车机"), icon: ("antenna.radiowaves.left.and.right", .systemBlue), CWL("先连接耳机。在“快捷指令 → 自动化”新建蓝牙自动化，选择你的 CFMOTO，条件为已连接，选立即运行。")),
-                    .guide(CWL("2 · 等待并判断"), icon: ("timer", .systemOrange), CWL("添加“等待”2 秒，再添加 CarWithin 的“当前音频是否输出到春风车机”。它只判断输出设备，未检测到车机时返回否。")),
-                    .guide(CWL("3 · 仅在结果为是时切换"), icon: ("headphones", .systemGreen), CWL("添加“如果”，条件选上一步结果为真。在分支内搜索“播放位置”，设为你的 V9S。否则留空。无需添加播放或暂停。"))
+                    .guide(CWL("2 · 等待 2 秒"), icon: ("timer", .systemOrange), CWL("添加“等待”操作，设为 2 秒，给车机留出连接时间。")),
+                    .guide(CWL("3 · 设定播放位置"), icon: ("headphones", .systemGreen), CWL("搜索“播放位置”，将目标设为已连接的 V9S 或你的蓝牙耳机，保存。无需添加播放或暂停操作。"))
                 ]),
-                SettingsSection(footer: CWL("这只在连接时尝试一次，无法锁定输出。若仪表名称不以 CFMOTO 开头、设备不可选或动作不可用，请手动选择耳机。"), [
-                    .guide(CWL("驻车验证"), icon: ("checkmark.circle", .systemBlue), CWL("耳机先播放，再连仪表。确认声音回到耳机，长按切歌、耳机暂停均正常。停用时关闭这条自动化。"))
+                SettingsSection(footer: CWL("连接时声音可能短暂切到车机。自动化执行一次，不会锁定输出。要停用，请在快捷指令中关闭这条自动化。"), [
+                    .guide(CWL("驻车验证"), icon: ("checkmark.circle", .systemBlue), CWL("先让耳机播放音乐，再连接仪表。确认声音自动回到耳机，长按上下键只切一首，耳机按键能暂停。"))
                 ])
             ]
         }
@@ -1751,38 +1759,31 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     private func handleAutoStart(_ state: AutoStartCoordinator.State) {
         let bluetoothHit = autoStartBluetoothSwitch.isOn ? state.bluetoothName : nil
-        let wifiReady = state.wifiIPv4.map(isDashboardNetwork) ?? false
-        // Wi-Fi 单独触发只对已选仪表的输出有意义，避免在家用网段误启动。
-        let wifiHit = autoStartWiFiSwitch.isOn && wifiReady && outputMode.usesInstrumentWiFi
-        if bluetoothHit == nil && !wifiReady { autoStartSuppressed = false }
-        guard !running, !waitingForNetwork else { return }
-        guard !autoStartSuppressed, identity != nil,
-              bluetoothHit != nil || wifiHit else { return }
-        guard outputMode.usesInstrumentWiFi else {
-            statusLabel.text = CWL("检测到{1}，请先在「设置 → 当前输出」选择春风仪表再自动启动", [bluetoothHit.map { CWL("车机蓝牙 {1}", [$0]) } ?? CWL("仪表 Wi-Fi")])
-            return
-        }
-        // 只有手机拿到仪表网段的地址才开投，避免在家里 Wi-Fi 上被蓝牙耳机之类的设备触发。
-        guard let address = localCarPlayAddress, isDashboardNetwork(address) else {
-            statusLabel.text = CWL("检测到{1}，正在等待仪表 Wi-Fi…", [bluetoothHit.map { CWL("车机蓝牙 {1}", [$0]) } ?? CWL("仪表 Wi-Fi")])
+        let wifiHit = autoStartWiFiSwitch.isOn && (state.wifiIPv4.map(isDashboardNetwork) ?? false)
+        let foreground = UIApplication.shared.applicationState == .active
+        let busy = running || waitingForNetwork
+        let wifiReady = localCarPlayAddress.map(isDashboardNetwork) ?? false
+        guard identity != nil else { return }
+        guard dashboardConnection.canStart(foreground: foreground, busy: busy,
+                                           wifiReady: wifiReady, enabled: bluetoothHit != nil || wifiHit) else {
+            if foreground, !busy, !dashboardConnection.manuallyStopped, let name = bluetoothHit, !wifiReady {
+                let trigger = CWL("车机蓝牙 {1}", [name])
+                statusLabel.text = outputMode.usesInstrumentWiFi
+                    ? CWL("检测到{1}，正在等待仪表 Wi-Fi…", [trigger])
+                    : CWL("检测到{1}，请先在「设置 → 当前输出」选择春风仪表再自动启动", [trigger])
+            }
             return
         }
         beginAutoStart(trigger: bluetoothHit.map { CWL("车机蓝牙 {1}", [$0]) } ?? CWL("仪表 Wi-Fi"))
     }
 
-    /// 仪表 Wi-Fi 掉线 6 秒后才停，避开路由切换时的瞬时断流。
     private func autoStopIfDashboardLost() {
-        guard autoStopSwitch.isOn, outputMode.usesInstrumentWiFi else { return }
-        // 未运行时持续刷新基准，避免长时间空闲后一开投就按旧时间戳判停。
-        guard running || waitingForNetwork else {
-            lastDashboardSeen = Date()
-            return
-        }
-        if let address = ReceiverConfiguration.wifiIPv4Address(), isDashboardNetwork(address) {
-            lastDashboardSeen = Date()
-            return
-        }
-        guard Date().timeIntervalSince(lastDashboardSeen) >= 6 else { return }
+        // Unknown subnets cannot be classified as a disconnection.
+        guard autoStartDashboardAddress != nil else { return }
+        let connected = ReceiverConfiguration.wifiIPv4Address().map(isDashboardNetwork) ?? false
+        guard dashboardConnection.shouldStop(connected: connected, running: running,
+                                             autoStop: autoStopSwitch.isOn,
+                                             at: ProcessInfo.processInfo.systemUptime) else { return }
         log(CWL("自动停止：仪表 Wi-Fi 已断开"))
         stop()
     }
@@ -1816,21 +1817,19 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
     private func beginAutoStart(trigger: String) {
         autoStartLastTrigger = trigger
         log(CWL("自动启动：{1} 已就绪，开始启动 CarPlay 与「{2}」投屏", [trigger, headUnitOutput.selectedTitle]))
-        autoStartInProgress = true
         toggleReceiver()
-        autoStartInProgress = false
     }
 
     private func autoStartPage() -> SettingsPageController {
         page(CWL("自动启动")) { [unowned self] in
             [
-                SettingsSection(footer: CWL("只在你已选好仪表输出、且本机 CarPlay 未启动时触发。自动启动后手动点「停止」不会再自动启动，直到蓝牙或 Wi-Fi 重新连接。"), [
+                SettingsSection(footer: CWL("在前台检测到仪表 Wi-Fi 后可自动启动。手动停止后，仪表 Wi-Fi 需连续断开至少 6 秒再连上，或由你手动启动。"), [
                     .control(CWL("连上车机蓝牙后自动启动"), icon: ("dot.radiowaves.left.and.right", .systemBlue), autoStartBluetoothSwitch),
                     SettingsRow.field(CWL("蓝牙名称包含"), autoStartNameField, placeholder: CWL("留空匹配任意蓝牙")),
                     .control(CWL("仪表 Wi-Fi 就绪也自动启动"), icon: ("wifi", .systemBlue), autoStartWiFiSwitch),
                     .control(CWL("断开后自动停止"), icon: ("stop.circle", .systemOrange), autoStopSwitch)
                 ]),
-                SettingsSection(footer: CWL("Wi-Fi 触发只对仪表网段生效；未选仪表输出时请先在「当前输出」里选好。"), [
+                SettingsSection(footer: CWL("蓝牙触发依据当前音频输出。耳机直连手机时，建议开启仪表 Wi-Fi 触发。"), [
                     .info(CWL("上次触发"), autoStartLastTrigger.isEmpty ? CWL("尚未触发") : autoStartLastTrigger)
                 ])
             ]
@@ -1839,7 +1838,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     @objc private func toggleReceiver() {
         if running || waitingForNetwork {
-            if !autoStartInProgress { autoStartSuppressed = true }
+            if autoStartDashboardAddress != nil { dashboardConnection.manualStop() }
             stop(); return
         }
         if !restartingAutomatically { networkRestartCount = 0 }
@@ -2032,6 +2031,8 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
                 stableSamples += 1
                 guard let address, address != initialAddress || lostAddress, stableSamples >= 3,
                       self.networkRestartCount < 2, UIApplication.shared.applicationState == .active else { continue }
+                // Never rebind an already identified dashboard session to an unrelated Wi-Fi.
+                if self.isDashboardNetwork(initialAddress), !self.isDashboardNetwork(address) { continue }
                 self.networkRestartCount += 1
                 self.log(CWL("启动期间 Wi-Fi 已切换或恢复，使用当前地址重新连接 CarPlay"))
                 self.stop()
@@ -2045,6 +2046,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
 
     /// 所有投屏模式共用只读音频诊断和可选的辅助切歌。
     private func startRuntimeServices(address: String) {
+        dashboardConnection.started()
         HandlebarMediaBridge.shared.start()
         logServer.start(logProvider: { [weak self] in
             guard let self else { return "" }
@@ -2197,6 +2199,7 @@ final class ReceiverViewController: UIViewController, CLLocationManagerDelegate 
         pictureInPicture.awaitAutomaticStart()
     }
     @objc private func becameActive() {
+        autoStart.refresh()
         refreshNetworkAddresses()
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             self?.checkForUpdates(manual: false)
@@ -2529,6 +2532,7 @@ extension ReceiverViewController {
     }
     @objc private func headUnitOutputChanged() {
         saveHeadUnitOutput()
+        autoStart.refresh()
         refreshVideoOutputSummary()
         updateVideoAspect()
         reloadVisibleSettings()

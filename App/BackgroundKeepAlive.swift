@@ -24,6 +24,7 @@ final class BackgroundKeepAlive {
     private var observers: [NSObjectProtocol] = []
     private var watchdog: Timer?
     private var restarts = 0
+    private var recovery = BackgroundAudioRecovery()
     private(set) var isRunning = false
     var onLog: ((String) -> Void)?
 
@@ -45,13 +46,19 @@ final class BackgroundKeepAlive {
         let center = NotificationCenter.default
         observers = [
             center.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] note in
-                guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
-                      AVAudioSession.InterruptionType(rawValue: raw) == .ended else { return }
-                // Resume whether or not iOS sets shouldResume: staying silent means being suspended.
-                self?.revive(reason: CWL("音频中断结束"))
+                guard let self, self.isRunning,
+                      let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                      let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
+                if type == .began {
+                    self.recovery.beginInterruption()
+                } else if type == .ended {
+                    self.recovery.endInterruption()
+                    self.revive(reason: CWL("音频中断结束"))
+                }
             },
             center.addObserver(forName: AVAudioSession.mediaServicesWereResetNotification, object: nil, queue: .main) { [weak self] _ in
                 // Every player is invalid after a media services reset; build a new one.
+                self?.recovery.endInterruption()
                 self?.player = nil
                 self?.revive(reason: CWL("系统媒体服务重置"))
             },
@@ -74,6 +81,7 @@ final class BackgroundKeepAlive {
     func stop() {
         guard isRunning else { return }
         isRunning = false
+        recovery = BackgroundAudioRecovery()
         Self.setHolding(false)
         watchdog?.invalidate(); watchdog = nil
         observers.forEach(NotificationCenter.default.removeObserver)
@@ -85,7 +93,7 @@ final class BackgroundKeepAlive {
     }
 
     private func revive(reason: String) {
-        guard isRunning else { return }
+        guard recovery.mayRecover(running: isRunning, playing: player?.isPlaying == true) else { return }
         restarts += 1
         let ok = play(reason: reason)
         // Log the first few and then every 10th so a flapping session cannot flood the log.

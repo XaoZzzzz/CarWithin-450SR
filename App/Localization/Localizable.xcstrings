@@ -188,61 +188,6 @@
         }
       }
     },
-    "450SR 车把的上/下键在投屏时经车机蓝牙改变 iPhone 音量，本功能观察音量步进并区分来源：手机音量键与蓝牙耳机本地音量键会被忽略（不会误切歌），只认车把经车机蓝牙下发的步进。单次按键 0.5 秒内确认 → 切歌（CarPlay 媒体键）并复位音量；0.5 秒内连续 3 次步进视为按住 → 松手音量保持（有意微调）；按住累计 2 秒 → 音量调整模式，松手结束。注意：声音输出在蓝牙耳机上时，车把按键也会被忽略（无法与耳机键区分），此时请用耳机键操作。切歌略有延迟属正常。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The 450SR handlebar up/down keys change the iPhone volume over bike Bluetooth while mirroring. This feature watches the volume steps: a single tap confirms within 0.5 s → skip track (CarPlay media key) and restore the volume; 3 steps within 0.5 s counts as holding → volume stays after release (intended nudge); holding for 2 s total → volume adjust mode, ends on release. A slight skip delay is normal."
-          }
-        }
-      }
-    },
-    "450SR 车把的上/下键在投屏时经车机蓝牙改变 iPhone 音量，本功能观察音量步进并转换为 CarPlay 媒体键，控制当前播放的音乐 App。开始投屏后生效。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On the 450SR the handlebar up/down keys change the iPhone volume over the bike's Bluetooth while casting. This feature observes the volume steps and converts them into CarPlay media keys that control the currently playing music app. Active while casting."
-          }
-        }
-      }
-    },
-    "450SR 车把的上/下键在投屏时经车机蓝牙改变 iPhone 音量，本功能观察音量步进并转换为切歌命令，转发给当前正在播放的音乐 App。开始投屏后生效。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On the 450SR the handlebar up/down keys change the iPhone volume over the bike's Bluetooth while casting. This feature observes the volume steps, converts them to track-skip commands and forwards them to the currently playing music app. Active while casting."
-          }
-        }
-      }
-    },
-    "450SR 车把的上/下键在投屏时经车机蓝牙改变 iPhone 音量，本功能观察音量步进：短按切歌（CarPlay 媒体键），长按 2 秒调整音量。短按确认约需 0.3 秒，切歌略有延迟属正常。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On the 450SR the handlebar up/down keys change the iPhone volume over the bike's Bluetooth while casting. This feature observes the volume steps: a short press skips tracks (CarPlay media key), holding for 2 seconds adjusts the volume. A short press needs ~0.3 s to confirm, so skipping has a slight delay."
-          }
-        }
-      }
-    },
-    "450SR 车把的上/下键在投屏时经车机蓝牙改变 iPhone 音量，本功能观察音量步进：短按切歌（CarPlay 媒体键），长按 2 秒调整音量。短按确认约需 0.3 秒，切歌略有延迟属正常。连接蓝牙耳机时只认车机蓝牙的步进：耳机的音量键不会被误判为切歌，也不会改动耳机音量。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The 450SR handlebar up/down keys change the iPhone volume over bike Bluetooth while mirroring. This feature watches the volume steps: short press skips tracks (CarPlay media key), hold 2 s adjusts volume. Short press needs ~0.3 s to confirm, so a slight delay is normal. With Bluetooth headphones connected only bike-Bluetooth steps are recognized: headphone volume keys won't be mistaken for track skips, and headphone volume is never touched."
-          }
-        }
-      }
-    },
     "480×272 · JPEG · 最高 10 FPS": {
       "extractionState": "manual",
       "localizations": {
@@ -1557,95 +1502,6 @@
         }
       }
     },
-    "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时会尝试自动切回（重激活音频会话，成功率取决于 iOS 对最近输出的记忆），失败请从控制中心选回。10 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT's play/pause command is delivered by iOS to the currently playing music app; on \"play\" iOS routes audio to the bike's Bluetooth — system behavior, the command itself cannot be intercepted. With auto-restore on: if the speaker was taken over it switches back automatically (~0.4 s); if a Bluetooth headset was taken over it tries to switch back automatically (re-activating the audio session; success depends on iOS's memory of the last output), otherwise reselect it in Control Center. Won't fight back within 10 s to avoid interfering with manual switching. While a call is ringing or active, either direction key = answer/hang up."
-          }
-        }
-      }
-    },
-    "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不擅自改动你的播放意图：你按 ENT 暂停就保持暂停，按 ENT 播放就保持播放；链路重建后设备若自己开始播放，只在你要的是暂停时才停回去，要的是播放就让它继续。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The system hands the ENT play/pause command to whichever app is playing, and iOS switches the audio route to the bike's Bluetooth when it sees a play command — that is system behaviour the command layer cannot block. With auto-restore on: a stolen speaker route is restored in about 0.4 s; a stolen Bluetooth headset route is pinned back over hands-free (about 0.5 s — the headset may briefly show a call prompt, which is inherent to the HFP link). Your playback intent is never overridden: press ENT to pause and it stays paused, press ENT to play and it keeps playing; if a device starts playback by itself after the link is rebuilt, it is paused only when you wanted a pause. Repeated reclaims are throttled to once every 4 s so your manual switching is not fought."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不擅自改动你的播放意图：你按 ENT 暂停就保持暂停，按 ENT 播放就保持播放；链路重建后设备若自己开始播放，只在你要的是暂停时才停回去，要的是播放就让它继续。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。"
-          }
-        }
-      }
-    },
-    "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不暂停、不播放：你按 ENT 暂停就保持暂停，音乐本来暂停时也不会凭空闪一下。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The system hands the ENT play/pause command to whichever app is playing, and iOS switches the audio route to the bike's Bluetooth when it sees a play command — that is system behaviour the command layer cannot block. With auto-restore on: a stolen speaker route is restored in about 0.4 s; a stolen Bluetooth headset route is pinned back over hands-free (about 0.5 s — the headset may briefly show a call prompt, which is inherent to the HFP link). Playback is never paused or resumed: if you press ENT to pause, it stays paused. Nothing is touched while the music is already paused. Repeated reclaims are throttled to once every 4 s so your manual switching is not fought."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器（约 0.4 秒）；蓝牙耳机被切走时用免提通道把输出钉回耳机（约 0.5 秒，期间耳机可能出现一次「通话」提示，这是 HFP 链路的固有现象）。整个过程不暂停、不播放：你按 ENT 暂停就保持暂停，音乐本来暂停时也不会凭空闪一下。4 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。"
-          }
-        }
-      }
-    },
-    "ENT 的播放/暂停命令由系统交给正在播放的音乐 App 处理，iOS 收到「播放」会把声音路由切到车机蓝牙——这是系统行为，命令本身拦不住。开启自动恢复后：扬声器被切走会自动切回扬声器；蓝牙耳机被切走时 iOS 无法自动选回指定蓝牙设备（系统限制），请从控制中心选回。10 秒内不会反复抢，避免干扰你的手动切换。来电响铃或通话中按任意方向键 = 接听/挂断。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT play/pause commands are handled by the currently playing music app; when iOS receives \"play\" it switches the audio route to the bike — system behavior that cannot be intercepted. With auto-restore on: a speaker route is switched back automatically; when headphones get taken over, iOS cannot reselect a specific Bluetooth device (system limit) — pick it again in Control Center. The bike will not grab the route again within 10 s, so manual switching stays possible. While a call rings or is active, any direction key = answer/hang up."
-          }
-        }
-      }
-    },
-    "ENT 键经车机蓝牙发来播放/暂停命令，iOS 会因此把声音路由切到车机蓝牙。开启后命令被拦截，改用 CarPlay 媒体键在手机上执行播放/暂停：暂停功能保留，但不会切换声音输出通道；蓝牙耳机的播放键也照常工作（同样经 CarPlay 转发）。来电响铃或通话中按任意方向键 = 接听/挂断。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The ENT key sends play/pause commands over bike Bluetooth, which makes iOS switch the audio route to the bike. When enabled the command is intercepted and re-issued as a CarPlay media key on the phone: pause still works, but the audio output channel is never switched; headphone play keys keep working too (also forwarded via CarPlay). While a call rings or is active, any direction key = answer/hang up."
-          }
-        }
-      }
-    },
-    "ENT 键经车机蓝牙发送播放命令，iOS 会因此把声音路由切到车机蓝牙——屏蔽它可保持你的播放通道不变。副作用：蓝牙耳机的播放/暂停键也会被屏蔽，请改用 iPhone 控制中心控制播放。来电响铃或通话中按任意方向键 = 接听/挂断。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The ENT key sends a play command over the bike's Bluetooth, and iOS reroutes audio to the bike in response — blocking it keeps your playback route unchanged. Side effect: Bluetooth headset play/pause buttons are also blocked; use iPhone Control Center to control playback. While a call is ringing or ongoing, pressing either key answers/hangs up."
-          }
-        }
-      }
-    },
-    "ENT 键切换播放与暂停": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Toggle playback with ENT"
-          }
-        }
-      }
-    },
     "GitHub 暂无公开版本。": {
       "extractionState": "manual",
       "localizations": {
@@ -2717,17 +2573,6 @@
         }
       }
     },
-    "Wi-Fi 触发只对仪表网段生效；未选仪表输出时请先在「当前输出」里选好。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wi-Fi triggering only applies to dash subnets; select the dash under Output first."
-          }
-        }
-      }
-    },
     "Wi-Fi 预设": {
       "extractionState": "manual",
       "localizations": {
@@ -2792,17 +2637,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "iAP2 控制消息重组"
-          }
-        }
-      }
-    },
-    "iOS 只把车把长按照发的切歌命令（AVRCP 上一曲/下一曲）交给「正在播放」的音乐 App。原车蓝牙直连时音乐 App 就是它，所以长按能切歌，耳机同时连着也不影响；启动 CarPlay 后媒体控制被会话接管，长按可能不再生效。本页默认是「诊断模式」：只记录每次音量步进、当前输出，以及按键前后 Now Playing 的曲目，不切歌、不改音量。只有打开下面的实验开关，才会用音量步进反推按键——这个信号分不清手机键、耳机键和车把键，会误判。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "iOS only delivers the handlebar's long-press track commands (AVRCP previous/next) to the app that is currently Now Playing. With a plain Bluetooth connection that app is your music app, so long-press skips tracks and a connected headset changes nothing. Once CarPlay is running, media control is taken over by the session and long-press may stop working. This page is in diagnostic mode by default: it only logs each volume step, the current output and the Now Playing title before/after the press — it never skips tracks or touches the volume. Only the experimental switch below infers keys from volume steps, and that signal cannot tell the phone keys, headset keys and handlebar keys apart."
           }
         }
       }
@@ -3641,17 +3475,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "—— Full log (last {1}) ——"
-          }
-        }
-      }
-    },
-    "—— 车把按键事件（最近 20 条）——": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "—— Handlebar key events (last 20) ——"
           }
         }
       }
@@ -4518,23 +4341,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "今天"
-          }
-        }
-      }
-    },
-    "仍在暂停：不抢输出，开始播放后再切回（当前输出 {1}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Still paused: not touching the route; will switch back once playback starts (current output: {1})"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "仍在暂停：不抢输出，开始播放后再切回（当前输出 {1}）"
           }
         }
       }
@@ -5547,23 +5353,6 @@
         }
       }
     },
-    "免提模式切换失败（{1}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not switch to hands-free mode ({1})"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "免提模式切换失败（{1}）"
-          }
-        }
-      }
-    },
     "全屏显示": {
       "extractionState": "manual",
       "localizations": {
@@ -5939,17 +5728,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "分辨率"
-          }
-        }
-      }
-    },
-    "切歌后恢复音量": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Restore volume after skip"
           }
         }
       }
@@ -6760,17 +6538,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "受信任证书"
-          }
-        }
-      }
-    },
-    "只在你已选好仪表输出、且本机 CarPlay 未启动时触发。自动启动后手动点「停止」不会再自动启动，直到蓝牙或 Wi-Fi 重新连接。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Triggers only with a dash output selected and local CarPlay stopped. After a manual stop, auto start stays off until the Bluetooth or Wi-Fi trigger disappears."
           }
         }
       }
@@ -7727,17 +7494,6 @@
         }
       }
     },
-    "启用车把按键桥": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Enable handlebar bridge"
-          }
-        }
-      }
-    },
     "回到 CarWithin 后重启：{1}": {
       "extractionState": "manual",
       "localizations": {
@@ -7819,23 +7575,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "回到前台等待显示"
-          }
-        }
-      }
-    },
-    "回落仍未恢复，重新把输出钉回耳机": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The fallback did not return by itself; pinning the output back to the headset again"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "回落仍未恢复，重新把输出钉回耳机"
           }
         }
       }
@@ -8261,17 +8000,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "声音输出"
-          }
-        }
-      }
-    },
-    "声音通道被车机抢占": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bike took over the audio channel"
           }
         }
       }
@@ -8769,17 +8497,6 @@
         }
       }
     },
-    "实测投屏状态下：短按车把 ▲/▼ 只改变 1 步音量（调音量），长按则每约 0.17 秒改变 1 步（1 秒约 6 步）。因此本功能把「连续快速 ≥3 步」识别为长按 → 切歌一次，并把长按期间被拉高的音量拨回；短按和慢速连按一律不干预，按原样调音量。手机实体音量键由系统通知识别并忽略，不会误切。耳机本地音量键无法与车把区分：短按不切歌，长按可能被当成车把长按。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Measured while mirroring: a short press on the handlebar ▲/▼ changes the volume by exactly 1 step (volume adjustment), while a long press changes it about every 0.17 s (≈6 steps per second). This feature therefore treats three or more rapid consecutive steps as a long press → skips one track and pulls the volume back to where it was. Short presses and slow repeated presses are left alone and adjust the volume as usual. The phone's own volume keys are recognised via a system notification and ignored, so they never skip tracks. A headset's own volume keys cannot be told apart from the handlebar: a short press won't skip, a long press may be treated as a handlebar long press."
-          }
-        }
-      }
-    },
     "实验性功能": {
       "extractionState": "manual",
       "localizations": {
@@ -8793,17 +8510,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "实验性功能"
-          }
-        }
-      }
-    },
-    "实验：用音量推断切歌": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Experimental: infer track skipping from volume"
           }
         }
       }
@@ -9019,17 +8725,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "局域网浏览器访问"
-          }
-        }
-      }
-    },
-    "屏蔽车机 ENT 键": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Block bike ENT key"
           }
         }
       }
@@ -9419,23 +9114,6 @@
         }
       }
     },
-    "已把输出切回 {1}（未改动播放状态）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Output switched back to {1} (playback untouched)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已把输出切回 {1}（未改动播放状态）"
-          }
-        }
-      }
-    },
     "已折叠": {
       "extractionState": "manual",
       "localizations": {
@@ -9551,17 +9229,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已结束"
-          }
-        }
-      }
-    },
-    "已自动切回输出：{1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Switched back to output: {1}"
           }
         }
       }
@@ -10205,17 +9872,6 @@
         }
       }
     },
-    "当前输出已不在车机蓝牙上，跳过音量复位": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Output is no longer on the bike Bluetooth, skipping volume restore"
-          }
-        }
-      }
-    },
     "当前运行环境不支持蓝牙外设模式/L2CAP。": {
       "extractionState": "manual",
       "localizations": {
@@ -10584,57 +10240,6 @@
         }
       }
     },
-    "抢回后 1.5 秒": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "1.5 s after reclaim"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "抢回后 1.5 秒"
-          }
-        }
-      }
-    },
-    "抢回后检测到车把按键，播放状态交回给你": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar key detected after the reclaim — leaving playback state to you"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "抢回后检测到车把按键，播放状态交回给你"
-          }
-        }
-      }
-    },
-    "抢回后音乐没有在播放，已按你的播放意图补发一次播放": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The music is not playing after the reclaim; sent play once more to match your intent"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "抢回后音乐没有在播放，已按你的播放意图补发一次播放"
-          }
-        }
-      }
-    },
     "报告生成失败": {
       "extractionState": "manual",
       "localizations": {
@@ -10648,23 +10253,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "报告生成失败"
-          }
-        }
-      }
-    },
-    "按 ENT 前{1} → 抢回后期望{2}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Before ENT: {1} → expected after reclaim: {2}"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按 ENT 前{1} → 抢回后期望{2}"
           }
         }
       }
@@ -10733,23 +10321,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "换回立体声后仍被车机占着（当前输出 {1}），请从控制中心选回"
-          }
-        }
-      }
-    },
-    "换回立体声后又被车机抢走，再钉一次免提": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The bike grabbed it again after returning to stereo; pinning over hands-free once more"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "换回立体声后又被车机抢走，再钉一次免提"
           }
         }
       }
@@ -12367,17 +11938,6 @@
         }
       }
     },
-    "暂停再播放未切回（当前输出 {1}），改用重激活会话": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause/resume didn't switch back (now on {1}); falling back to re-activating the audio session"
-          }
-        }
-      }
-    },
     "暂无公开版本": {
       "extractionState": "manual",
       "localizations": {
@@ -13177,28 +12737,6 @@
         }
       }
     },
-    "来电响铃或通话中按下任意方向键 = 接听/挂断（CarPlay 电话键）。按键期间音量会被复位，若不希望可关闭上方的「切歌后恢复音量」。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "While a call is ringing or ongoing, pressing either key answers/hangs up (CarPlay phone key). Volume is restored after each press; disable \"Restore volume after skip\" above if you don't want that."
-          }
-        }
-      }
-    },
-    "来电接听不受此功能控制：iOS 不允许第三方 App 接听电话，请用车机蓝牙或 iPhone 侧边键；通话期间按键自动忽略。若切歌时音乐无声，请确认音乐 App 正在播放。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Answering calls is not covered: iOS does not allow third-party apps to answer calls — use the bike Bluetooth or the iPhone side button. Key presses are ignored during calls. If skipping has no effect, make sure a music app is playing."
-          }
-        }
-      }
-    },
     "极核": {
       "extractionState": "manual",
       "localizations": {
@@ -13612,23 +13150,6 @@
         }
       }
     },
-    "检测到开始播放，立即把输出抢回耳机": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Playback started — reclaiming the output to the headset now"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "检测到开始播放，立即把输出抢回耳机"
-          }
-        }
-      }
-    },
     "检测到静音播放已停止": {
       "extractionState": "manual",
       "localizations": {
@@ -13914,17 +13435,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在注册蓝牙服务 {1}（{2} 字节 UUID）"
-          }
-        }
-      }
-    },
-    "正在用「暂停 → 播放」把声音拉回耳机": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pausing and resuming playback to pull the audio back to your headset"
           }
         }
       }
@@ -14303,23 +13813,6 @@
         }
       }
     },
-    "没有匹配的免提端口（可选：{1}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No matching hands-free port (available: {1})"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "没有匹配的免提端口（可选：{1}）"
-          }
-        }
-      }
-    },
     "没有画面时": {
       "extractionState": "manual",
       "localizations": {
@@ -14354,57 +13847,6 @@
         }
       }
     },
-    "本轮抢回后保持{1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "After restoring the headset, keep playback {1}"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "本轮抢回后保持{1}"
-          }
-        }
-      }
-    },
-    "车机接管后仍有音频，尝试暂停一次（不开免提）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio still active after takeover. Trying pause once without hands-free mode."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "车机接管后仍有音频，尝试暂停一次（不开免提）"
-          }
-        }
-      }
-    },
-    "检测到暂停，等待恢复播放（不开免提）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause detected. Waiting for playback without hands-free mode."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "检测到暂停，等待恢复播放（不开免提）"
-          }
-        }
-      }
-    },
     "检测到持续播放，开始恢复耳机输出": {
       "extractionState": "manual",
       "localizations": {
@@ -14418,125 +13860,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "检测到持续播放，开始恢复耳机输出"
-          }
-        }
-      }
-    },
-    "未确认暂停，仅恢复耳机输出，不再补发媒体键": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pause unconfirmed. Restoring headset output without further media commands."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未确认暂停，仅恢复耳机输出，不再补发媒体键"
-          }
-        }
-      }
-    },
-    "已退出暂停观察": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Stopped monitoring for pause."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已退出暂停观察"
-          }
-        }
-      }
-    },
-    "车机回落时音频已停，暂不重开免提": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No audio on the bike output. Deferring hands-free retry."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "车机回落时音频已停，暂不重开免提"
-          }
-        }
-      }
-    },
-    "车机接管：此前{1}，当前{2}，暂停观察{3}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bike takeover. Previous {1}, current {2}, pause monitoring {3}."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "车机接管：此前{1}，当前{2}，暂停观察{3}"
-          }
-        }
-      }
-    },
-    "车把 ENT 切换播放与暂停。开启车把按键桥、ENT 和音频自动恢复后，耳机播放时若春风车机接管输出，App 会先观察是否暂停，必要时尝试暂停一次。暂停期间输出可能停在车机，检测到恢复播放后再尝试切回耳机，可能短暂显示通话提示。系统未传递按键时只能根据路由和音频状态推断，若手动切换设备时误暂停，可关闭 ENT 转发。来电或通话中按方向键可接听或挂断。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT toggles playback. With the handlebar bridge, ENT and route recovery enabled, the app checks for a pause when CFMOTO takes over headset playback and may send one pause command. Output can stay on the bike while paused. Restoring the headset when playback resumes may briefly show a call indicator. If iOS does not deliver the key, routing and audio are used to infer intent. Disable ENT forwarding if manually switching devices pauses music. Use a direction key to answer or end a call."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "车把 ENT 切换播放与暂停。开启车把按键桥、ENT 和音频自动恢复后，耳机播放时若春风车机接管输出，App 会先观察是否暂停，必要时尝试暂停一次。暂停期间输出可能停在车机，检测到恢复播放后再尝试切回耳机，可能短暂显示通话提示。系统未传递按键时只能根据路由和音频状态推断，若手动切换设备时误暂停，可关闭 ENT 转发。来电或通话中按方向键可接听或挂断。"
-          }
-        }
-      }
-    },
-    "未确认播放意图，仅恢复耳机输出": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No confirmed playback change. Restoring headset output only."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未确认播放意图，仅恢复耳机输出"
-          }
-        }
-      }
-    },
-    "沿用 ENT 意图：抢回后保持{1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Using the ENT intent: keeping {1} after the reclaim"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "沿用 ENT 意图：抢回后保持{1}"
           }
         }
       }
@@ -14945,23 +14268,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "状态"
-          }
-        }
-      }
-    },
-    "现在是暂停状态，先不动输出（免提会触发通话提示），开始播放后再抢回": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Paused right now, so the output is left alone (hands-free would flash a call prompt); the route is reclaimed once playback starts"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "现在是暂停状态，先不动输出（免提会触发通话提示），开始播放后再抢回"
           }
         }
       }
@@ -15470,17 +14776,6 @@
         }
       }
     },
-    "稍后将再次尝试自动切回": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Will retry switching back in 3 seconds"
-          }
-        }
-      }
-    },
     "竖屏": {
       "extractionState": "manual",
       "localizations": {
@@ -15532,40 +14827,6 @@
         }
       }
     },
-    "第 1 轮：用免提把输出钉回耳机（不动播放）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Round 1: pinning the output to the headset over hands-free (playback untouched)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 1 轮：用免提把输出钉回耳机（不动播放）"
-          }
-        }
-      }
-    },
-    "第 2 轮：免提再钉一次": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Round 2: pinning over hands-free once more"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 2 轮：免提再钉一次"
-          }
-        }
-      }
-    },
     "第 3 轮：重激活音频会话": {
       "extractionState": "manual",
       "localizations": {
@@ -15579,23 +14840,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "第 3 轮：重激活音频会话"
-          }
-        }
-      }
-    },
-    "第 {1} 次自动切回未成功（当前输出 {2}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reclaim attempt {1} failed (current output: {2})"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "第 {1} 次自动切回未成功（当前输出 {2}）"
           }
         }
       }
@@ -16366,62 +15610,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Auto stop: dash Wi-Fi lost"
-          }
-        }
-      }
-    },
-    "自动切回失败（当前输出 {1}），请从控制中心选回 {2}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not switch back (current output: {1}). Pick {2} in Control Center."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动切回失败（当前输出 {1}），请从控制中心选回 {2}"
-          }
-        }
-      }
-    },
-    "自动切回失败，请从控制中心选回 {1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Could not switch back automatically. Pick {1} in Control Center."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "自动切回失败，请从控制中心选回 {1}"
-          }
-        }
-      }
-    },
-    "自动切回未成功（当前输出 {1}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto switch-back failed (now on {1})"
-          }
-        }
-      }
-    },
-    "自动切回未成功，请从控制中心选回耳机": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto switch-back failed — please reselect your headset in Control Center"
           }
         }
       }
@@ -18526,39 +17714,6 @@
         }
       }
     },
-    "路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Route change → bike Bluetooth (reason {1}, was: {2})"
-          }
-        }
-      }
-    },
-    "路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）→ 该原因不做自动恢复": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Route change → bike Bluetooth (reason {1}, was: {2}) → no auto-restore for this reason"
-          }
-        }
-      }
-    },
-    "路由变化 → 车机蓝牙（原因 {1}，原输出 {2}）→ 进入恢复流程": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Route change → bike Bluetooth (reason {1}, was: {2}) → starting restore"
-          }
-        }
-      }
-    },
     "路由器、车机 Wi-Fi 或另一台手机的热点都可以。有网、没网都能投屏。运行 CarWithin 的 iPhone 需要实际加入 Wi-Fi，自己开热点不能代替这一步。": {
       "extractionState": "manual",
       "localizations": {
@@ -18593,72 +17748,6 @@
         }
       }
     },
-    "车把「{1}」键 → {2}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar \"{1}\" → {2}"
-          }
-        }
-      }
-    },
-    "车把「{1}」键 → 挂断通话": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar \"{1}\" → hang up"
-          }
-        }
-      }
-    },
-    "车把「{1}」键 → 接听来电": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar \"{1}\" → answer call"
-          }
-        }
-      }
-    },
-    "车把切歌（{1}）未送达：当前没有正在播放的音乐 App": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Track skip ({1}) not delivered: no music app is playing"
-          }
-        }
-      }
-    },
-    "车把多步进（{1} 步 / {2} 秒）→ 保持音量": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar multi-step ({1} steps / {2} s) → keeping volume"
-          }
-        }
-      }
-    },
-    "车把按住（窗口内第 {1} 次步进）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar held (step {1} in window)"
-          }
-        }
-      }
-    },
     "车把按键": {
       "extractionState": "manual",
       "localizations": {
@@ -18666,94 +17755,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Handlebar buttons"
-          }
-        }
-      }
-    },
-    "车把按键桥已停用": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar bridge disabled"
-          }
-        }
-      }
-    },
-    "车把按键桥已启用（短按切歌 · 按住微调音量 · 长按 2 秒调音量）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar bridge enabled (tap skips · hold fine-tunes · hold 2 s adjusts volume)"
-          }
-        }
-      }
-    },
-    "车把按键桥已启用（短按切歌 · 按住微调音量 · 长按 2 秒调音量；手机键与耳机键已过滤）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar bridge on (single tap skips track · hold nudges volume · hold 2 s adjusts volume; phone and headset volume keys are filtered out)"
-          }
-        }
-      }
-    },
-    "车把按键桥已启用（短按切歌 · 长按 2 秒调音量 · ENT 转 CarPlay）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar bridge enabled (short press skips · hold 2 s for volume · ENT via CarPlay)"
-          }
-        }
-      }
-    },
-    "车把按键桥已启用（短按切歌 · 长按 2 秒调音量）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar bridge enabled (short press skips · hold 2 s for volume)"
-          }
-        }
-      }
-    },
-    "车把按键桥已启用（长按 ▲/▼ 切歌 · 短按调音量 · 手机音量键已过滤）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar bridge on (long-press ▲/▼ skips tracks · short press adjusts volume · phone volume keys filtered)"
-          }
-        }
-      }
-    },
-    "车把按键桥已启用（音量摇杆 → 切歌）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar bridge enabled (volume rocker → track skip)"
-          }
-        }
-      }
-    },
-    "车把长按 → 音量调整模式（松手结束）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Handlebar hold → volume mode (release to finish)"
           }
         }
       }
@@ -18771,17 +17772,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "车机"
-          }
-        }
-      }
-    },
-    "车机 ENT 键 → CarPlay {1}（不动音频路由）": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bike ENT key → CarPlay {1} (audio route untouched)"
           }
         }
       }
@@ -18952,39 +17942,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "车机或仪表"
-          }
-        }
-      }
-    },
-    "车机抢占了声音通道（原输出：{1}），正在尝试自动切回": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bike took over the audio route (was: {1}), trying to switch back automatically"
-          }
-        }
-      }
-    },
-    "车机抢占声音通道 → 已恢复扬声器输出": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Bike took over the audio route → speaker output restored"
-          }
-        }
-      }
-    },
-    "车机抢占声音通道后自动恢复": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Auto-restore audio route when the bike takes over"
           }
         }
       }
@@ -19279,40 +18236,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "较小"
-          }
-        }
-      }
-    },
-    "输入钉到「{1}」，输出随行走免提": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Input pinned to \"{1}\", so the output follows it over hands-free"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "输入钉到「{1}」，输出随行走免提"
-          }
-        }
-      }
-    },
-    "输出已自行离开车机：{1}": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The output left the bike on its own: {1}"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "输出已自行离开车机：{1}"
           }
         }
       }
@@ -19872,23 +18795,6 @@
         }
       }
     },
-    "链路重建后设备自己开始播放了，已按你的暂停状态再暂停一次": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The device started playback by itself after the link was rebuilt; paused again to match your original state"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "链路重建后设备自己开始播放了，已按你的暂停状态再暂停一次"
-          }
-        }
-      }
-    },
     "锁屏与后台继续运行": {
       "extractionState": "manual",
       "localizations": {
@@ -19936,17 +18842,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "错误"
-          }
-        }
-      }
-    },
-    "长按 ▲/▼ 切歌": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Long-press ▲/▼ to skip tracks"
           }
         }
       }
@@ -20015,28 +18910,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "需要导入 MFi 身份"
-          }
-        }
-      }
-    },
-    "音量摇杆转换为切歌": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volume rocker to track skip"
-          }
-        }
-      }
-    },
-    "音量调整结束": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Volume adjustment finished"
           }
         }
       }
@@ -20517,23 +19390,6 @@
         }
       }
     },
-    "ENT 播放与暂停": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT playback"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT 播放与暂停"
-          }
-        }
-      }
-    },
     "系统原生": {
       "extractionState": "manual",
       "localizations": {
@@ -20564,40 +19420,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "辅助切歌"
-          }
-        }
-      }
-    },
-    "先试原生长按切歌。仅当长按只调音量时开启辅助，否则可能重复切歌。辅助模式根据连续音量变化判断，手机或耳机按键也可能触发，音量不会自动复位。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try the normal long press first. Enable only if holding a button changes volume without skipping. Otherwise tracks may skip twice. This mode infers a hold from volume changes, including possible phone or headset input. Volume is not reset."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "先试原生长按切歌。仅当长按只调音量时开启辅助，否则可能重复切歌。辅助模式根据连续音量变化判断，手机或耳机按键也可能触发，音量不会自动复位。"
-          }
-        }
-      }
-    },
-    "按 ENT 可能切到车机。App 不会强制抢回。可在 iPhone 设置 → 通用 → 隔空播放与连续互通中试用“继续用耳机收听音频”，效果取决于设备。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ENT may switch output to the dashboard. The app leaves routing to iOS. Try Settings → General → AirPlay & Continuity → Keep Audio with Headphones. Support varies by device."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "按 ENT 可能切到车机。App 不会强制抢回。可在 iPhone 设置 → 通用 → 隔空播放与连续互通中试用“继续用耳机收听音频”，效果取决于设备。"
           }
         }
       }
@@ -20670,23 +19492,6 @@
         }
       }
     },
-    "投屏时记录最近 100 条事件。输出变化无法证明按下了 ENT。导出仅包含构建标识、系统版本及车把与音频记录。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The last 100 events are recorded while projecting. An output change does not identify an ENT press. Export includes only the build, iOS version and handlebar/audio events."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "投屏时记录最近 100 条事件。输出变化无法证明按下了 ENT。导出仅包含构建标识、系统版本及车把与音频记录。"
-          }
-        }
-      }
-    },
     "最近事件": {
       "extractionState": "manual",
       "localizations": {
@@ -20738,23 +19543,6 @@
         }
       }
     },
-    "只检测手机能否感知车把单击，不会发送切歌命令。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tests whether the phone sees button taps. No media commands will be sent."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "只检测手机能否感知车把单击，不会发送切歌命令。"
-          }
-        }
-      }
-    },
     "播放与暂停": {
       "extractionState": "manual",
       "localizations": {
@@ -20789,40 +19577,6 @@
         }
       }
     },
-    "默认长按上下键切歌。仅当长按只调音量时开启辅助，否则可能重复切歌或误识别耳机音量键。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hold up or down to skip. Enable assistance only if holding changes volume without skipping. It can duplicate skips or mistake headset volume changes for presses."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "默认长按上下键切歌。仅当长按只调音量时开启辅助，否则可能重复切歌或误识别耳机音量键。"
-          }
-        }
-      }
-    },
-    "建议耳机直连手机。车机接管声音时，可点右侧图标选回耳机，或配置连接自动化。按实体 ENT 仍可能切走声音。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Connect headphones directly to your phone. Use the output picker or set up a connection automation. The physical ENT button may still switch output."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "建议耳机直连手机。车机接管声音时，可点右侧图标选回耳机，或配置连接自动化。按实体 ENT 仍可能切走声音。"
-          }
-        }
-      }
-    },
     "连接后切回耳机": {
       "extractionState": "manual",
       "localizations": {
@@ -20836,40 +19590,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "连接后切回耳机"
-          }
-        }
-      }
-    },
-    "单击检测": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap detection"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "单击检测"
-          }
-        }
-      }
-    },
-    "开始 15 秒检测": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start 15-second test"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "开始 15 秒检测"
           }
         }
       }
@@ -20925,91 +19645,6 @@
         }
       }
     },
-    "2 · 等待并判断": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2 · Wait and check"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "2 · 等待并判断"
-          }
-        }
-      }
-    },
-    "添加“等待”2 秒，再添加 CarWithin 的“当前音频是否输出到春风车机”。它只判断输出设备，未检测到车机时返回否。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Wait 2 seconds, then add the CarWithin action “Is audio routed to CFMOTO?”. It checks the output only."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加“等待”2 秒，再添加 CarWithin 的“当前音频是否输出到春风车机”。它只判断输出设备，未检测到车机时返回否。"
-          }
-        }
-      }
-    },
-    "3 · 仅在结果为是时切换": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 · Switch only if true"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "3 · 仅在结果为是时切换"
-          }
-        }
-      }
-    },
-    "添加“如果”，条件选上一步结果为真。在分支内搜索“播放位置”，设为你的 V9S。否则留空。无需添加播放或暂停。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add If with the previous result. Inside the true branch, use Change Playback Destination to select V9S. Leave Otherwise empty. No playback controls are needed."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "添加“如果”，条件选上一步结果为真。在分支内搜索“播放位置”，设为你的 V9S。否则留空。无需添加播放或暂停。"
-          }
-        }
-      }
-    },
-    "这只在连接时尝试一次，无法锁定输出。若仪表名称不以 CFMOTO 开头、设备不可选或动作不可用，请手动选择耳机。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This attempts one switch on connection. It cannot lock the output. Choose headphones manually if the dashboard name does not start with CFMOTO or the destination or action is unavailable."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "这只在连接时尝试一次，无法锁定输出。若仪表名称不以 CFMOTO 开头、设备不可选或动作不可用，请手动选择耳机。"
-          }
-        }
-      }
-    },
     "驻车验证": {
       "extractionState": "manual",
       "localizations": {
@@ -21023,125 +19658,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "驻车验证"
-          }
-        }
-      }
-    },
-    "耳机先播放，再连仪表。确认声音回到耳机，长按切歌、耳机暂停均正常。停用时关闭这条自动化。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Play in the headset, then connect the bike. Verify headset audio, long-press skip and headset pause. Disable the automation to stop using it."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "耳机先播放，再连仪表。确认声音回到耳机，长按切歌、耳机暂停均正常。停用时关闭这条自动化。"
-          }
-        }
-      }
-    },
-    "请先开始投屏、关闭辅助切歌并选回蓝牙耳机。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Start projection, disable assistance and select Bluetooth headphones first."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请先开始投屏、关闭辅助切歌并选回蓝牙耳机。"
-          }
-        }
-      }
-    },
-    "15 秒内依次短按 ▲ ▼ ▲ ▼，每次间隔 2 秒。不要操作其他音量键。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tap ▲ ▼ ▲ ▼ two seconds apart within 15 seconds. Avoid other volume controls."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "15 秒内依次短按 ▲ ▼ ▲ ▼，每次间隔 2 秒。不要操作其他音量键。"
-          }
-        }
-      }
-    },
-    "未观察到手机音量变化，保留原生长按切歌。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No phone volume changes observed. Keep native long-press skip."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未观察到手机音量变化，保留原生长按切歌。"
-          }
-        }
-      }
-    },
-    "检测到四次匹配的音量变化，尚不能确定按键来源。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Four matching volume changes detected. The source is still unknown."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "检测到四次匹配的音量变化，尚不能确定按键来源。"
-          }
-        }
-      }
-    },
-    "音量变化与测试顺序不符，无法确认单击信号。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "The volume pattern was inconclusive."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "音量变化与测试顺序不符，无法确认单击信号。"
-          }
-        }
-      }
-    },
-    "输出或会话发生变化，本次检测已取消。": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Output or session changed. Test cancelled."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "输出或会话发生变化，本次检测已取消。"
           }
         }
       }
@@ -21176,6 +19692,261 @@
           "stringUnit": {
             "state": "translated",
             "value": "检查当前是否仅由 CFMOTO 蓝牙立体声输出。通话中或输出不匹配时返回否。此操作不检查播放进度，也不修改输出。"
+          }
+        }
+      }
+    },
+    "按实体 ENT 可能将声音切到仪表。需要暂停时请用耳机按键。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The physical ENT button may move audio to the bike. Use the headset to pause."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "按实体 ENT 可能将声音切到仪表。需要暂停时请用耳机按键。"
+          }
+        }
+      }
+    },
+    "切歌": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip tracks"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "切歌"
+          }
+        }
+      }
+    },
+    "长按 ▲ / ▼": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hold ▲ / ▼"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "长按 ▲ / ▼"
+          }
+        }
+      }
+    },
+    "兼容与诊断": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compatibility & diagnostics"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兼容与诊断"
+          }
+        }
+      }
+    },
+    "默认关闭。仅当长按只调音量时开启。连续音量变化可能被误认成切歌，原生切歌正常时请保持关闭。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off by default. Enable only if holding a button changes volume without skipping. Repeated volume changes can cause unwanted skips."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "默认关闭。仅当长按只调音量时开启。连续音量变化可能被误认成切歌，原生切歌正常时请保持关闭。"
+          }
+        }
+      }
+    },
+    "仅导出构建标识、系统版本及最近 100 条车把与音频事件。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export includes the build, system version and the last 100 handlebar and audio events."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅导出构建标识、系统版本及最近 100 条车把与音频事件。"
+          }
+        }
+      }
+    },
+    "已有自动化能正常切回耳机时，保留原设置即可，不要再建第二条。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep a working automation as it is. Avoid creating a second one."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已有自动化能正常切回耳机时，保留原设置即可，不要再建第二条。"
+          }
+        }
+      }
+    },
+    "2 · 等待 2 秒": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 · Wait 2 seconds"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 · 等待 2 秒"
+          }
+        }
+      }
+    },
+    "添加“等待”操作，设为 2 秒，给车机留出连接时间。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Wait and set it to 2 seconds to allow the dashboard to connect."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加“等待”操作，设为 2 秒，给车机留出连接时间。"
+          }
+        }
+      }
+    },
+    "3 · 设定播放位置": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 · Set playback destination"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 · 设定播放位置"
+          }
+        }
+      }
+    },
+    "搜索“播放位置”，将目标设为已连接的 V9S 或你的蓝牙耳机，保存。无需添加播放或暂停操作。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Search for Playback Destination, choose the connected V9S or your own Bluetooth headset, and save. No play or pause action is required."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "搜索“播放位置”，将目标设为已连接的 V9S 或你的蓝牙耳机，保存。无需添加播放或暂停操作。"
+          }
+        }
+      }
+    },
+    "连接时声音可能短暂切到车机。自动化执行一次，不会锁定输出。要停用，请在快捷指令中关闭这条自动化。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound may briefly move to the bike. The automation runs once on connection and leaves future output changes alone. Disable it in Shortcuts to stop using it."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连接时声音可能短暂切到车机。自动化执行一次，不会锁定输出。要停用，请在快捷指令中关闭这条自动化。"
+          }
+        }
+      }
+    },
+    "先让耳机播放音乐，再连接仪表。确认声音自动回到耳机，长按上下键只切一首，耳机按键能暂停。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play through the headset, then connect the dashboard. Check that audio returns to the headset, a long press skips once and the headset button pauses."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "先让耳机播放音乐，再连接仪表。确认声音自动回到耳机，长按上下键只切一首，耳机按键能暂停。"
+          }
+        }
+      }
+    },
+    "在前台检测到仪表 Wi-Fi 后可自动启动。手动停止后，仪表 Wi-Fi 需连续断开至少 6 秒再连上，或由你手动启动。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start automatically in the foreground on dashboard Wi-Fi. After a manual stop, start manually or disconnect dashboard Wi-Fi for at least 6 seconds and reconnect."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在前台检测到仪表 Wi-Fi 后可自动启动。手动停止后，仪表 Wi-Fi 需连续断开至少 6 秒再连上，或由你手动启动。"
+          }
+        }
+      }
+    },
+    "蓝牙触发依据当前音频输出。耳机直连手机时，建议开启仪表 Wi-Fi 触发。": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bluetooth detection uses the current audio output. Enable the dashboard Wi-Fi trigger when using a headset connected directly to the phone."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "蓝牙触发依据当前音频输出。耳机直连手机时，建议开启仪表 Wi-Fi 触发。"
           }
         }
       }

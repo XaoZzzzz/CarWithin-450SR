@@ -63,22 +63,43 @@ enum HandlebarGestureTests {
         precondition(!Route.shouldRedirect(outputNames: ["CFMOTO"], isStereo: true, inCall: true))
         precondition(!Route.shouldRedirect(outputNames: ["CFMOTO", "V9S"], isStereo: true, inCall: false))
         precondition(!Route.shouldRedirect(outputNames: [], isStereo: true, inCall: false))
-        var trial = SinglePressTrial()
-        precondition(trial.result == .silent)
-        for i in 0..<4 {
-            trial.record(from: 0.5, to: i % 2 == 0 ? 0.5625 : 0.4375, at: Double(i * 2))
+        var link = DashboardConnectionPolicy()
+        func ready(_ foreground: Bool = true, busy: Bool = false, wifi: Bool = true, enabled: Bool = true) -> Bool {
+            link.canStart(foreground: foreground, busy: busy, wifiReady: wifi, enabled: enabled)
         }
-        precondition(trial.result == .alternating)
-        trial.record(from: 0.5, to: 0.5625, at: 9)
-        precondition(trial.result == .ambiguous)
-        var holdTrial = SinglePressTrial()
-        var jumpTrial = SinglePressTrial()
-        for i in 0..<4 {
-            holdTrial.record(from: 0.5, to: i % 2 == 0 ? 0.5625 : 0.4375, at: Double(i) * 0.17)
-            jumpTrial.record(from: 0.5, to: i % 2 == 0 ? 0.95 : 0.2, at: Double(i))
+        func sample(_ connected: Bool, _ time: Double, running: Bool = true, auto: Bool = true) -> Bool {
+            link.shouldStop(connected: connected, running: running, autoStop: auto, at: time)
         }
-        precondition(holdTrial.result == .ambiguous && jumpTrial.result == .ambiguous)
-        print("Audio route and single press tests passed")
+        precondition(ready() && !ready(false) && !ready(busy: true) && !ready(wifi: false) && !ready(enabled: false))
+        link.started()
+        precondition(!sample(true, 0))
+        // A return from sleep or a stale sample alone cannot terminate the session.
+        precondition(!sample(false, 3600) && !sample(false, 3605.9))
+        precondition(!sample(true, 3606) && !sample(false, 3607))
+        precondition(sample(false, 3613))
+        precondition(!sample(false, 3615, running: false) && ready())
+        link.started()
+        precondition(!sample(false, 3620) && !sample(false, 3627, auto: false))
+        precondition(!sample(false, 3630) && !sample(true, 3631))
+        link.manualStop()
+        precondition(!ready() && !sample(true, 3700, running: false) && !ready())
+        precondition(!sample(false, 3701, running: false))
+        precondition(!sample(true, 3703, running: false) && !ready())
+        precondition(!sample(false, 3705, running: false, auto: false))
+        precondition(!sample(false, 3711, running: false, auto: false) && ready())
+        link.manualStop()
+        link.started()
+        precondition(!link.manuallyStopped)
+
+        var recovery = BackgroundAudioRecovery()
+        precondition(!recovery.mayRecover(running: false, playing: false))
+        precondition(!recovery.mayRecover(running: true, playing: true))
+        recovery.beginInterruption()
+        precondition(!recovery.mayRecover(running: true, playing: false))
+        recovery.endInterruption()
+        precondition(recovery.mayRecover(running: true, playing: false))
+        print("Dashboard reconnect and audio interruption tests passed")
+        print("Audio route tests passed")
         print("Handlebar gesture tests passed")
     }
 }

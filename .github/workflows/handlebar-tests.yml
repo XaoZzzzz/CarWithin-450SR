@@ -6,6 +6,9 @@ on:
     paths:
       - 'App/Handlebar*.swift'
       - 'App/AudioRouteSnapshot.swift'
+      - 'App/AutoStart.swift'
+      - 'App/DashboardConnectionPolicy.swift'
+      - 'App/BackgroundKeepAlive.swift'
       - 'App/ReceiverViewController.swift'
       - 'Tools/HandlebarGestureTests.swift'
       - 'Tools/check_handlebar.py'
@@ -23,5 +26,5 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 Tools/check_handlebar.py
       - run: |
-          swiftc App/HandlebarAudioPolicy.swift App/HandlebarGesture.swift Tools/HandlebarGestureTests.swift -o "$RUNNER_TEMP/gesture-tests"
+          swiftc App/DashboardConnectionPolicy.swift App/HandlebarAudioPolicy.swift App/HandlebarGesture.swift Tools/HandlebarGestureTests.swift -o "$RUNNER_TEMP/gesture-tests"
           "$RUNNER_TEMP/gesture-tests"

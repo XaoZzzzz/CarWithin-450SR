@@ -1,5 +1,7 @@
 # CarWithin
 
+> **450SR 测试分支 · v0.5.2**　[查看耳机自动化、原生车把控制和驻车验收说明](docs/450SR-handoff.md)。已有自动化可继续使用。
+
 [English](README.en.md) · **简体中文**
 
 [![Platform: iOS 16.0+](https://img.shields.io/badge/iOS-16.0%2B-blue)](#下载与安装) [![Status: released](https://img.shields.io/badge/status-released-brightgreen)](#快速开始) [![Release](https://img.shields.io/github/v/release/XaoZzzzz/CarWithin-450SR?label=release)](https://github.com/XaoZzzzz/CarWithin-450SR/releases/latest)

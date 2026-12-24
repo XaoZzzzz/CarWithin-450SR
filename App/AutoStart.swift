@@ -66,6 +66,14 @@ final class AutoStartCoordinator {
         timer?.cancel(); timer = nil
     }
 
+    /// The IP may stay the same across a trip to the background or a settings change.
+    func refresh() {
+        queue.async { [weak self] in
+            self?.lastPublished = nil
+            self?.sample()
+        }
+    }
+
     private func sample() {
         wifiIPv4 = ReceiverConfiguration.wifiIPv4Address()
         bluetoothName = Self.bluetoothAudioPort()
