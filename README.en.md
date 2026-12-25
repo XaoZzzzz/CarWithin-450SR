@@ -10,7 +10,7 @@ CarWithin runs CarPlay on the same iPhone that generates its interface. Use CarP
 
 ## Download and install
 
-- [Download from GitHub Releases](https://github.com/XaoZzzzz/CarWithin-450SR/releases/latest). Match the release tag against the build stamp in the app. See the [450SR test notes](docs/450SR-handoff.md) (Chinese).
+- [Download from GitHub Releases](https://github.com/XaoZzzzz/CarWithin-450SR/releases/latest). Match the release tag against the build stamp in the app. See the [450SR setup and verification notes](docs/450SR-handoff.md) (Chinese).
 - Download the unsigned IPA for that release and sign and install it with an IPA sideloading tool using your own signing setup. Follow any iOS prompts for developer trust or Developer Mode.
 - The minimum installation target is iOS/iPadOS 16.0 on arm64; iOS 15 is not supported. Same-device CarPlay, audio, and background behavior still need testing on iOS 16.x hardware. CarWithin uses private iOS interfaces. Compatibility depends on the device, OS version, and signing setup, and OS updates can affect it.
 

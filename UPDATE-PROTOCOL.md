@@ -1,10 +1,10 @@
 # CarWithin iOS 更新协议
 
-本协议于开发版 1.0.1（12）接入，已随正式版 1.0.1（13）发布，并提供配套 ios-update.json。日常开发保持应用版本号和构建号不变。准备正式发布时，未指定版本则末位版本号与构建号各加 1；用户指定版本号时按要求设置，构建号仍保持全局递增。先更新本地 `App/Info.plist`，再从同一份源码打包并生成清单。同一轮发布重打包或重试上传不重复递增；已公开的版本不覆盖、不回退。详细规则见 [AGENTS.md](AGENTS.md)。
+450SR 版使用 GitHub Actions 构建号。v0.5.2 正式版沿用 run-56 的原始 IPA，清单中的 `build` 为 56。使用 `Tools/make_ios_update.py` 从待发布的 IPA 生成清单，将 IPA 和 `ios-update.json` 一起上传至对应的 GitHub Release。每个新正式版的构建号须高于此前公开的构建号。
 
 ## 发现与比较
 
-读取 `https://api.github.com/repos/xmz28/CarWithin/releases/latest`，再下载该正式发布中的 `ios-update.json`。每次实际检查都会读取 JSON，即使本机已是最新版。自动检查沿用前台空闲、成功后间隔 24 小时、失败 15 分钟后再试的策略。
+读取 `https://api.github.com/repos/XaoZzzzz/CarWithin-450SR/releases/latest`，再下载该正式发布中的 `ios-update.json`。每次实际检查都会读取 JSON，即使本机已是最新版。自动检查沿用前台空闲、成功后间隔 24 小时、失败 15 分钟后再试的策略。
 
 只比较 JSON 的整数 `build` 与本机 `CFBundleVersion`；远端更大才自动提示。`version` 用于展示，并须与 Release 的数字标签一致。忽略按构建号记录。所有公开构建号必须全局递增，不重复、不归零；旧分支补发也必须由发布者确认不会把用户引向更旧的产品版本。
 

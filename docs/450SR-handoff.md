@@ -1,8 +1,8 @@
 # 450SR 开发交接与实测记录
 
-## v0.5.2 · 稳定性整理版，待实车复核
+## v0.5.2 正式版 · 车把控制与投屏稳定性更新
 
-本版继续在 `refactor/450sr-v0.5` 测试。以设置中的构建标识为准，历史版本的界面和测试命令仅适用于对应提交。
+[正式版下载](https://github.com/XaoZzzzz/CarWithin-450SR/releases/tag/v0.5.2) 使用 [run-56](https://github.com/XaoZzzzz/CarWithin-450SR/actions/runs/51597556056) 的原始未签名 IPA。设置中显示 `v0.5.2 · run-56 @19cb3f6` 即为同一构建，无需重装。历史版本的界面和测试命令仅适用于对应提交。
 
 ### 使用方法
 
